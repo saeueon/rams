@@ -164,6 +164,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 @keyframes rw-rise{from{opacity:0;transform:translateY(14px)}}
 
 /* lightbox */
+/* 눈치 주는 얼굴: 거칠게 만지거나 연타하면 제품 뒤로 살짝 */
+.rw__glare{position:absolute;inset:88px 48px 64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none;z-index:0;opacity:0;color:var(--ink)}
+.rw__glare svg{width:min(62vh,520px);height:auto;filter:blur(.4px)}
+.rw__glare p{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.rw__glare.is-on{animation:rwGlare 3.6s var(--ease) forwards}
+@keyframes rwGlare{0%{opacity:0;transform:var(--g0)}14%{opacity:var(--ga)}72%{opacity:var(--ga);transform:var(--g1)}100%{opacity:0;transform:var(--g1)}}
+.rw__lb-stage{z-index:1}
+
 .rw__lb{position:absolute;inset:0;z-index:40;visibility:hidden;pointer-events:none;transition:visibility 0s linear .95s}
 .rw__lb::before{content:"";position:absolute;inset:0;background:transparent;opacity:0;transition:opacity .6s var(--ease) .15s}
 .rw--zoom .rw__lb{visibility:visible;pointer-events:auto;transition:none}
@@ -234,10 +242,19 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
  .site-header{height:68px;padding:0 20px;gap:18px}
  .rw__grid{display:flex;flex-direction:column;height:auto}
  .rw__left{height:calc(100svh - 68px);min-height:520px}
- .rw__head{flex-direction:column;align-items:stretch;padding:30px 20px 0}.rw__title{font-size:min(26px,7.4vw)}.rw__sub br{display:none}
+ .rw__head{flex-direction:column;align-items:stretch;padding:30px 20px 0}.rw__title{font-size:min(26px,7.4vw)}
  .rw__controls{padding:6px 12px 18px;gap:8px}.rw__tick[aria-current=true]{flex-basis:96px}.rw__tick-name{display:none!important}.rw__tick:not([aria-current=true]) .rw__tick-label{visibility:hidden}
  .rw__panel{border-left:0;border-top:1px solid var(--line);display:none}.rw--zoom .rw__panel{display:block}.rw__panel-inner{position:static}
  .rw__panel-head{padding:28px 20px 12px}.rw__scroll{padding:6px 20px 20px;overflow:visible}.rw__bundle{padding:16px 20px calc(20px + env(safe-area-inset-bottom))}
+ .rw__grid{position:relative}
+ .rw__sheet-btn{position:absolute;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;gap:8px;height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:600 13px/1 inherit;font-family:inherit;letter-spacing:-.01em;box-shadow:0 8px 24px rgba(0,0,0,.08);cursor:pointer}
+ .rw__sheet-btn svg{transition:transform .4s var(--ease)}
+ .rw__sheet-close{display:none}
+ .rw--zoom .rw__sheet-btn{display:inline-flex}
+ .rw--sheet .rw__sheet-open{display:none}.rw--sheet .rw__sheet-close{display:inline}.rw--sheet .rw__sheet-btn svg{transform:rotate(180deg)}
+ .rw--zoom .rw__panel{position:absolute;top:0;left:0;right:0;height:calc(100svh - 68px);min-height:520px;z-index:50;border-top:0;overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateY(100%);visibility:hidden;transition:transform .55s var(--ease),visibility 0s linear .55s}
+ .rw--zoom.rw--sheet .rw__panel{transform:none;visibility:visible;transition:transform .55s var(--ease)}
+ .rw--zoom .rw__bundle{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
  .rw__lb-stage{inset:96px 12px 72px}.rw__lb-top{padding:20px 16px 0 20px}.rw__lb-foot{left:16px;right:16px}.rw__lb-hint{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -278,7 +295,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
         <div class="rw__ticks" id="ticks"></div>
         <button class="rw__icon rw__auto" data-rw-auto aria-pressed="false" aria-label="자동재생"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 4.5h3.5v15H6.5zM14 4.5h3.5v15H14z"/></svg></button>
       </div>
+      <button class="rw__sheet-btn" id="sheetBtn" type="button" aria-expanded="false" aria-controls="about"><span class="rw__sheet-open">작품 설명</span><span class="rw__sheet-close">닫기</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
       <div class="rw__lb" id="lb" role="region" aria-label="작품 자세히 보기" aria-hidden="true">
+        <div class="rw__glare" id="glare" aria-hidden="true"></div>
         <div class="rw__lb-stage" id="lbStage"></div>
         <div class="rw__lb-top">
           <p class="rw__lb-cap"><span class="rw__lb-kicker" id="lbKicker"></span><span class="rw__lb-name" id="lbName"></span></p>
@@ -1761,6 +1780,47 @@ else new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();r
 if(!RM)play(true);
 kick();
 }
+
+/* ============ 눈치 — 거칠게 다루면 제품 뒤에서 얼굴이 쳐다봄 ============ */
+(()=>{
+ const host=document.getElementById('glare'),st=document.getElementById('lb').parentElement;if(!host||!st)return;
+ const onProd=e=>e.target&&e.target.tagName==='CANVAS'&&document.querySelector('.rw--zoom');
+ const LINES=['살살 좀 해요.','그거 다시 못 구해요.','디자이너잖아요, 우아하게.','좋은 디자인은 천천히 만지는 거예요.','Weniger, aber sanfter.','부서지면 저도 슬퍼요.'];
+ /* 표정 4종 — 원형 얼굴, 눈썹, 눈, 입만 그린 오리지널 캐릭터 */
+ const eye=(cx,dx,dy,lid)=>`<circle cx="${cx}" cy="96" r="13" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="${cx+dx}" cy="${96+dy}" r="5.5" fill="currentColor"/>${lid?`<path d="M${cx-14} ${96-lid} H${cx+14}" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`:''}`;
+ const FACES=[
+  ()=>{const d=Math.random()<.5?-6:6;return eye(72,d,2,7)+eye(128,d,2,7)+'<path d="M58 70 L86 74 M114 74 L142 70" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M84 146 H116" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>'},
+  ()=>eye(72,0,3,0)+eye(128,0,3,0)+'<path d="M58 72 Q72 62 86 70 M114 64 Q128 50 142 58" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M86 148 Q100 142 114 148" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" fill="none"/>',
+  ()=>'<path d="M60 98 H84 M116 98 H140" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M58 76 L86 82 M114 82 L142 76" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M84 146 H116" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>',
+  ()=>eye(72,4,-4,0)+eye(128,4,-4,0)+'<path d="M58 70 H86 M114 70 H142" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="100" cy="148" r="6" fill="none" stroke="currentColor" stroke-width="3"/>'
+ ];
+ let busy=false,cool=0,clicks=[],rough=0,last=null;
+ const show=()=>{
+  const now=performance.now();if(busy||now<cool||!document.querySelector('.rw--zoom'))return;
+  busy=true;const f=FACES[Math.random()*FACES.length|0](),line=LINES[Math.random()*LINES.length|0];
+  host.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="104" r="84" fill="none" stroke="currentColor" stroke-width="3"/>${f}</svg><p>${line}</p>`;
+  const x=(Math.random()*2-1)*10,y=(Math.random()*2-1)*5,r=(Math.random()*2-1)*6,sc=.9+Math.random()*.2;
+  const dark=document.documentElement.dataset.theme==='dark';
+  host.style.setProperty('--ga',dark?.16:.12);
+  host.style.setProperty('--g0',`translate(${x}%,${y+4}%) rotate(${r}deg) scale(${sc*.96})`);
+  host.style.setProperty('--g1',`translate(${x}%,${y}%) rotate(${r}deg) scale(${sc})`);
+  host.classList.remove('is-on');void host.offsetWidth;host.classList.add('is-on');
+  setTimeout(()=>{host.classList.remove('is-on');busy=false;cool=performance.now()+6000;clicks=[];rough=0},3700);
+ };
+ st.addEventListener('pointerdown',e=>{if(!onProd(e))return;const t=performance.now();clicks=clicks.filter(c=>t-c<2200);clicks.push(t);if(clicks.length>=8)show();last={x:e.clientX,y:e.clientY,t}},{capture:true});
+ st.addEventListener('pointermove',e=>{if(!(e.buttons&1)||!last||!document.querySelector('.rw--zoom')){last=null;return}const t=performance.now(),dt=Math.max(1,t-last.t),d=Math.hypot(e.clientX-last.x,e.clientY-last.y);
+  rough*=Math.exp(-dt/700);if(d/dt>1.6)rough+=d;if(rough>1800)show();last={x:e.clientX,y:e.clientY,t}},{capture:true});
+ st.addEventListener('pointerup',()=>{last=null},{capture:true});
+})();
+
+/* ============ 모바일: 작품 설명 패널 펼치기 / 닫기 ============ */
+(()=>{
+ const btn=document.getElementById('sheetBtn'),root=document.getElementById('rw');if(!btn||!root)return;
+ const set=on=>{root.classList.toggle('rw--sheet',on);btn.setAttribute('aria-expanded',on);if(on){const p=document.getElementById('about');if(p)p.scrollTop=0}};
+ btn.addEventListener('click',e=>{e.stopPropagation();set(!root.classList.contains('rw--sheet'))});
+ new MutationObserver(()=>{if(!root.classList.contains('rw--zoom')&&root.classList.contains('rw--sheet'))set(false)}).observe(root,{attributes:true,attributeFilter:['class']});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('rw--sheet')){e.stopImmediatePropagation();set(false)}},true);
+})();
 </script>
 </body>
 </html>
