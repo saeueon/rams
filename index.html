@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>Rams Touch Archive</title>
-<meta name="description" content="디터 람스의 대표작을 웹에서 돌려보고, 만지고, 소리를 들어보는 아카이브.">
+<meta name="description" content="갖고 싶던 디터 람스, 여기선 실컷 만져요. 돌리고 누르고 딸깍 소리 들으며 스트레스 푸는 웹 아카이브.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -60,8 +60,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .rw__left{position:relative;display:flex;flex-direction:column;overflow:hidden;background:transparent}
 .rw__head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:44px 56px 0;z-index:5}
 .rw__intro{display:flex;flex-direction:column;gap:12px}
-.rw__title{margin:0;font-weight:400;font-size:46px;line-height:1;letter-spacing:-.02em}
-.rw__sub{margin:0;font-size:12px;line-height:1.55;color:var(--muted)}
+.rw__title{margin:0;font-weight:600;font-size:40px;line-height:1.18;letter-spacing:-.035em;word-break:keep-all}
+.rw__sub{margin:0;font-size:13px;line-height:1.65;color:var(--muted);word-break:keep-all}
 @media(min-width:750px){.rw__sub{white-space:nowrap}}
 .rw__sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 
@@ -210,10 +210,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 
 /* intro reveal */
 .rw--js .rw__title,.rw--js .rw__sub,.rw--js .rw__panel-head{opacity:0;transform:translateY(22px);filter:blur(8px)}
-.rw--js .rw__title{letter-spacing:.03em}
+.rw--js .rw__title{letter-spacing:0}
 .rw--js .rw__stage,.rw--js .rw__controls,.rw--js .rw__panel{opacity:0}
 .rw--js.is-revealed .rw__title,.rw--js.is-revealed .rw__sub,.rw--js.is-revealed .rw__panel-head{opacity:1;transform:none;filter:none;transition:opacity 1.1s var(--ease),transform 1.4s var(--ease),filter 1.1s var(--ease),letter-spacing 1.8s var(--ease)}
-.rw--js.is-revealed .rw__title{letter-spacing:-.02em;transition-delay:.12s}
+.rw--js.is-revealed .rw__title{letter-spacing:-.035em;transition-delay:.12s}
 .rw--js.is-revealed .rw__sub{transition-delay:.26s}.rw--js.is-revealed .rw__panel-head{transition-delay:.34s}
 .rw--js.is-revealed .rw__stage{opacity:1;transition:opacity 1.6s .1s}
 .rw--js.is-revealed .rw__panel{opacity:1;transition:opacity 1.2s .25s}
@@ -234,7 +234,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
  .site-header{height:68px;padding:0 20px;gap:18px}
  .rw__grid{display:flex;flex-direction:column;height:auto}
  .rw__left{height:calc(100svh - 68px);min-height:520px}
- .rw__head{flex-direction:column;align-items:stretch;padding:30px 20px 0}.rw__title{font-size:min(30px,9vw)}
+ .rw__head{flex-direction:column;align-items:stretch;padding:30px 20px 0}.rw__title{font-size:min(26px,7.4vw)}.rw__sub br{display:none}
  .rw__controls{padding:6px 12px 18px;gap:8px}.rw__tick[aria-current=true]{flex-basis:96px}.rw__tick-name{display:none!important}.rw__tick:not([aria-current=true]) .rw__tick-label{visibility:hidden}
  .rw__panel{border-left:0;border-top:1px solid var(--line);display:none}.rw--zoom .rw__panel{display:block}.rw__panel-inner{position:static}
  .rw__panel-head{padding:28px 20px 12px}.rw__scroll{padding:6px 20px 20px;overflow:visible}.rw__bundle{padding:16px 20px calc(20px + env(safe-area-inset-bottom))}
@@ -265,8 +265,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
     <div class="rw__left">
       <div class="rw__head">
         <div class="rw__intro">
-          <h1 class="rw__title">Less, but better.</h1>
-          <p class="rw__sub">디터 람스의 대표작 여덟 점. 돌려보고, 하나를 골라 직접 만지고, 소리를 들어보세요.</p>
+          <h1 class="rw__title">갖고 싶던 람스,<br>여기선 실컷 만져요.</h1>
+          <p class="rw__sub">디자이너라면 람스 하나쯤 갖고 싶죠. 근데 너무 비싸고, 구하기도 힘들잖아요. <br>그래서 여덟 점을 여기 모았어요. 돌리고, 누르고, 딸깍 소리에 스트레스도 풀고 가세요.</p>
         </div>
         <span class="rw__sr" aria-live="polite" aria-atomic="true" id="live"></span>
       </div>
