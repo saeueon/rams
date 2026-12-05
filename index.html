@@ -168,7 +168,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 /* 눈치 주는 얼굴: 거칠게 만지거나 연타하면 제품 뒤로 살짝 */
 .rw__glare{position:absolute;inset:88px 48px 64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none;z-index:0;opacity:0;color:var(--ink)}
 .rw__glare svg{width:min(62vh,520px);height:auto;filter:blur(.4px)}
-.rw__glare p{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.rw__glare.is-pic{inset:0}.rw__glare img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:center bottom;filter:grayscale(1) contrast(1.05);align-self:center;margin-top:auto}
 .rw__glare.is-on{animation:rwGlare 3.6s var(--ease) forwards}
 @keyframes rwGlare{0%{opacity:0;transform:var(--g0)}14%{opacity:var(--ga)}72%{opacity:var(--ga);transform:var(--g1)}100%{opacity:0;transform:var(--g1)}}
 .rw__lb-stage{z-index:1}
@@ -237,6 +237,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
  .rw--js.is-revealed .rw__panel{transition:transform .8s var(--ease),visibility 0s linear .8s}
  .rw--zoom .rw__panel,.rw--js.is-revealed.rw--zoom .rw__panel{transform:none;visibility:visible;transition:transform .9s var(--ease) .1s}
  .rw--zoom .rw__lb-stage{right:428px}.rw--zoom .rw__lb-top{right:380px}
+ .rw--zoom .rw__glare.is-pic{right:380px}
+ body:has(.rw--zoom) #toast{left:calc((100% - 380px)/2)}
 }
 @media(max-width:1099px) and (min-width:750px){.rw__head{padding:36px 32px 0}.rw__controls{padding:6px 22px 26px}.rw__tick[aria-current=true]{flex-basis:130px}}
 @media(max-width:749px){
@@ -1846,12 +1848,16 @@ if(!RM)play(true);
 kick();
 }
 
-/* ============ 눈치 — 거칠게 다루면 제품 뒤에서 얼굴이 쳐다봄 ============ */
+/* ============ 눈치 — 거칠게 다루면 제품 뒤에 얼굴이 크게, 화면 아래엔 한마디 ============
+   faces/ 폴더의 이미지(rams-1 ~ rams-4, png 또는 jpg) 중 하나가 랜덤으로 나와요.
+   이미지가 없으면 선으로 그린 오리지널 얼굴로 대신해요. */
 (()=>{
  const host=document.getElementById('glare'),st=document.getElementById('lb').parentElement;if(!host||!st)return;
  const onProd=e=>e.target&&e.target.tagName==='CANVAS'&&document.querySelector('.rw--zoom');
- const LINES=['살살 좀 해요.','그거 다시 못 구해요.','디자이너잖아요, 우아하게.','좋은 디자인은 천천히 만지는 거예요.','Weniger, aber sanfter.','부서지면 저도 슬퍼요.'];
- /* 표정 4종 — 원형 얼굴, 눈썹, 눈, 입만 그린 오리지널 캐릭터 */
+ const LINES=['살살 만져.','무슨 일 있니?','힘이 왜 이렇게 세니.','그거 다시 못 구해.','디자이너잖아, 우아하게.','숨 한 번 쉬고 다시 만져볼까?','오늘 많이 힘들었구나.','Weniger, aber sanfter.'];
+ /* 사진 미리 불러오기: 실제로 열리는 파일만 후보로 */
+ const PICS=[];
+ ['rams-1','rams-2','rams-3','rams-4'].forEach(n=>{const tryExt=(ex,i)=>{if(i>=ex.length)return;const im=new Image();im.onload=()=>PICS.push(im.src);im.onerror=()=>tryExt(ex,i+1);im.src=`faces/${n}.${ex[i]}`};tryExt(['png','jpg','jpeg','webp'],0)});
  const eye=(cx,dx,dy,lid)=>`<circle cx="${cx}" cy="96" r="13" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="${cx+dx}" cy="${96+dy}" r="5.5" fill="currentColor"/>${lid?`<path d="M${cx-14} ${96-lid} H${cx+14}" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`:''}`;
  const FACES=[
   ()=>{const d=Math.random()<.5?-6:6;return eye(72,d,2,7)+eye(128,d,2,7)+'<path d="M58 70 L86 74 M114 74 L142 70" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M84 146 H116" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>'},
@@ -1859,17 +1865,19 @@ kick();
   ()=>'<path d="M60 98 H84 M116 98 H140" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M58 76 L86 82 M114 82 L142 76" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M84 146 H116" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>',
   ()=>eye(72,4,-4,0)+eye(128,4,-4,0)+'<path d="M58 70 H86 M114 70 H142" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="100" cy="148" r="6" fill="none" stroke="currentColor" stroke-width="3"/>'
  ];
- let busy=false,cool=0,clicks=[],rough=0,last=null;
+ let busy=false,cool=0,clicks=[],rough=0,last=null,lastPic=-1,lastLine=-1;
+ const pick=(n,prev)=>{if(n<2)return 0;let i;do{i=Math.random()*n|0}while(i===prev);return i};
+ const say=m=>{const el=document.getElementById('toast');if(!el)return;if(typeof toast==='function'){toast(m);return}el.textContent=m;el.classList.add('is-on');setTimeout(()=>el.classList.remove('is-on'),2500)};
  const show=()=>{
   const now=performance.now();if(busy||now<cool||!document.querySelector('.rw--zoom'))return;
-  busy=true;const f=FACES[Math.random()*FACES.length|0](),line=LINES[Math.random()*LINES.length|0];
-  host.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="104" r="84" fill="none" stroke="currentColor" stroke-width="3"/>${f}</svg><p>${line}</p>`;
-  const x=(Math.random()*2-1)*10,y=(Math.random()*2-1)*5,r=(Math.random()*2-1)*6,sc=.9+Math.random()*.2;
-  const dark=document.documentElement.dataset.theme==='dark';
-  host.style.setProperty('--ga',dark?.16:.12);
+  busy=true;const dark=document.documentElement.dataset.theme==='dark';
+  if(PICS.length){lastPic=pick(PICS.length,lastPic);host.innerHTML=`<img src="${PICS[lastPic]}" alt="">`;host.classList.add('is-pic');host.style.setProperty('--ga',dark?.1:.16);}
+  else{host.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="104" r="84" fill="none" stroke="currentColor" stroke-width="3"/>${FACES[Math.random()*FACES.length|0]()}</svg>`;host.classList.remove('is-pic');host.style.setProperty('--ga',dark?.16:.12);}
+  const x=(Math.random()*2-1)*6,y=(Math.random()*2-1)*3,r=(Math.random()*2-1)*4,sc=.95+Math.random()*.1;
   host.style.setProperty('--g0',`translate(${x}%,${y+4}%) rotate(${r}deg) scale(${sc*.96})`);
   host.style.setProperty('--g1',`translate(${x}%,${y}%) rotate(${r}deg) scale(${sc})`);
   host.classList.remove('is-on');void host.offsetWidth;host.classList.add('is-on');
+  lastLine=pick(LINES.length,lastLine);say(LINES[lastLine]);
   setTimeout(()=>{host.classList.remove('is-on');busy=false;cool=performance.now()+6000;clicks=[];rough=0},3700);
  };
  st.addEventListener('pointerdown',e=>{if(!onProd(e))return;const t=performance.now();clicks=clicks.filter(c=>t-c<2200);clicks.push(t);if(clicks.length>=8)show();last={x:e.clientX,y:e.clientY,t}},{capture:true});
