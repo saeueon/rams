@@ -164,6 +164,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 @keyframes rw-rise{from{opacity:0;transform:translateY(14px)}}
 
 /* lightbox */
+.rw__sheet-btn{display:none}
 /* 눈치 주는 얼굴: 거칠게 만지거나 연타하면 제품 뒤로 살짝 */
 .rw__glare{position:absolute;inset:88px 48px 64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none;z-index:0;opacity:0;color:var(--ink)}
 .rw__glare svg{width:min(62vh,520px);height:auto;filter:blur(.4px)}
@@ -345,9 +346,9 @@ const WORKS=[
  {name:'T 2',full:'Cylindric T 2',year:'1968',maker:'Braun',design:'Dieter Rams',mat:'크롬 도금 금속, 플라스틱',ready:true,model:'t2',
   desc:'원통 하나에 버튼과 버너만 남긴 탁상 라이터. 세로 홈이 촘촘한 몸통 옆의 검은 버튼을 누르면 윗면 버너에 불이 붙는다.',
   parts:[['점화 버튼','몸통 쪽으로 끌어 누르기 | 누르는 동안 불꽃'],['버너','불꽃이 피어오르는 곳']]},
- {name:'HLD 4',full:'Hair dryer HLD 4',year:'1970',maker:'Braun',design:'Dieter Rams',size:'140 × 50 × 80 mm',mat:'유광 플라스틱',ready:true,model:'hld4',
-  desc:'디터 람스의 유일한 헤어드라이어. 둥근 직사각형 몸체의 좁은 앞면에 반으로 나뉜 슬롯 그릴과 둥근 스위치만 두었다. 빨강, 파랑, 노랑 원색으로 나와 여행 가방 속에서도 쉽게 찾을 수 있었다.',
-  parts:[['스위치','돌려서 끄기, 1단, 2단'],['그릴','찬 바람을 빨아들이고 더운 바람이 나오는 곳 — 2단에서는 안쪽 열선이 붉게 비쳐요']]},
+ {name:'SK 2',full:'Kleinsuper SK 2',year:'1955',maker:'Braun',design:'Artur Braun, Fritz Eichler',size:'235 × 152 × 145 mm',mat:'베이클라이트, 강판',ready:true,model:'sk2',
+  desc:'Braun이 1955년 새 디자인을 처음 선보인 소형 라디오. 둥근 베이클라이트 몸통 앞면을 구멍 뚫린 강판 한 장으로 덮고, 큼직한 원형 다이얼과 노브 두 개만 남겼다. 디터 람스가 아니라 아르투어 브라운과 프리츠 아이힐러의 디자인이지만, 이듬해 SK 4로 이어지는 출발점이다.',
+  parts:[['선국 링','분홍빛 링을 좌우로 끌어 돌려 방송 찾기'],['음량 노브','왼쪽 — 돌려서 음량 | 끝까지 내리면 꺼짐'],['밴드 노브','오른쪽 — 돌려서 MW, UKW 전환'],['Ton 노브','뒷면 — 돌려서 음색 조절']]},
  {name:'ET 66',full:'Calculator ET 66',year:'1987',maker:'Braun',design:'Dietrich Lubs, Dieter Rams',size:'약 140 × 80 mm',mat:'플라스틱',ready:true,model:'et66',
   desc:'포켓 계산기. 검은 본체에 볼록한 원형 키가 5 × 5로 줄지어 있고, 숫자는 검정, 기능 키는 갈색, 메모리 줄은 짙은 녹색, = 키 하나만 노랑이다. 아래쪽을 감싸는 슬리브 케이스에 꽂아 쓴다.',
   parts:[['액정, 본체','위아래로 끌어 케이스에서 꺼내고 넣기'],['전원 버튼','초록은 켜기, 빨강은 끄기 — 눌러서'],['키 25개','눌러서 실제로 계산 — 메모리, 퍼센트, 제곱근 포함']]}
@@ -1434,87 +1435,151 @@ const SK=(()=>{
   };
  })();
 
- /* ============ MODEL | HLD 4 (1970, Dieter Rams) — 실물 사진, 박물관 치수(5 × 14 × 8 cm) 기준 ============
-    둥근 직사각형 몸체, 좁은 앞면에 '반으로 나뉜 슬롯 그릴'과 둥근 검은 스위치. 유광 원색 플라스틱. */
- MODELS.hld4=(()=>{
+ MODELS.sk2=(()=>{
+  /* ============ MODEL | Kleinsuper SK 2 (1955, Artur Braun, Fritz Eichler) — 실물 사진, 박물관 치수(235 × 152 × 145 mm) 기준 ============ */
   const g=new THREE.Group();scene.add(g);const interactive=[];
-  const tag=(o,kind,label,ref)=>{o.traverse(c=>{c.userData={kind,label,ref}});interactive.push(o)};
-  const W=14,H=5,D=8,R=.78,ZF=D/2,YC=H/2;
-  const COL='#b31714';
-  const plastic=new THREE.MeshPhysicalMaterial({color:COL,roughness:.34,clearcoat:.65,clearcoatRoughness:.14,envMapIntensity:.22});plastic.userData.ownEnv=true;
-  const RB=THREE.RoundedBoxGeometry;
-  /* 몸체: 평면 모서리는 둥글게(R 0.95), 위아래 모서리는 0.45로 굴린 압출 — 앞면은 넓고 평평하게 */
-  const PR=.95,BV=.45;
-  {const bs=BV*.9,sh=new THREE.Shape(),w2=W/2-bs,d2=D/2-bs;sh.moveTo(-w2+PR,-d2);sh.lineTo(w2-PR,-d2);sh.quadraticCurveTo(w2,-d2,w2,-d2+PR);sh.lineTo(w2,d2-PR);sh.quadraticCurveTo(w2,d2,w2-PR,d2);sh.lineTo(-w2+PR,d2);sh.quadraticCurveTo(-w2,d2,-w2,d2-PR);sh.lineTo(-w2,-d2+PR);sh.quadraticCurveTo(-w2,-d2,-w2+PR,-d2);
-   const geo=new THREE.ExtrudeGeometry(sh,{depth:H-2*BV,bevelEnabled:true,bevelThickness:BV,bevelSize:BV*.9,bevelSegments:6,curveSegments:16});geo.translate(0,0,-(H-2*BV)/2);
-   /* 회전 전 z가 높이: 윗면을 살짝 볼록하게 */
-   const p=geo.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i);if(z>(H-2*BV)/2-.01){const k=Math.max(0,(1-Math.pow(p.getX(i)/(W/2),2))*(1-Math.pow(p.getY(i)/(D/2),2)));p.setZ(i,z+.16*k);}}geo.computeVertexNormals();
-   const m=new THREE.Mesh(geo,plastic);m.rotation.x=-Math.PI/2;m.position.y=YC;m.castShadow=m.receiveShadow=true;g.add(m);}
-  /* 앞면 그래픽: 투명 바탕 위에 오목판, 로고, 슬롯만 그려 몸체 색이 그대로 보이게 */
-  const PX=80,FW=W-2*PR-.1,FH=H-2*BV-.05,Cx=(x,y)=>[(x+FW/2)*PX,(FH/2-y)*PX];
-  const slots=[];{const top=FH/2-.3,rows=10,pitch=.345;for(let r=0;r<rows;r++){const y=top-r*pitch;const step=r<2?.95:r<4?.62:r<6?.32:0;slots.push([-2.45+step,y,3.75-step],[1.42,y,4.05]);}}
-  const faceT=cv(FW*PX,FH*PX,(x,w,h)=>{x.clearRect(0,0,w,h);
-   /* 왼쪽 오목판 */
-   let [a,b]=Cx(-FW/2+.05,1.22);const pw=3.45*PX,ph=2.44*PX;const pg=x.createLinearGradient(0,b,0,b+ph);pg.addColorStop(0,'rgba(0,0,0,.26)');pg.addColorStop(.2,'rgba(0,0,0,.07)');pg.addColorStop(1,'rgba(255,255,255,.08)');
-   x.fillStyle=pg;rr(x,a,b,pw,ph,.85*PX);x.fill();x.strokeStyle='rgba(0,0,0,.28)';x.lineWidth=2;rr(x,a,b,pw,ph,.85*PX);x.stroke();x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1.5;x.beginPath();x.moveTo(a+.8*PX,b+ph+1);x.lineTo(a+pw-.8*PX,b+ph+1);x.stroke();
-   x.fillStyle='rgba(28,8,6,.82)';x.font=`700 ${.29*PX}px Inter,sans-serif`;x.textBaseline='middle';[a,b]=Cx(-FW/2+.42,0);x.fillText('BRAUN',a,b);
-   slots.forEach(([sx,sy,sw])=>{const [u,v]=Cx(sx,sy+.085),ww=sw*PX,hh=.17*PX;x.fillStyle='#140907';rr(x,u,v,ww,hh,hh/2);x.fill();
-    x.fillStyle='rgba(0,0,0,.3)';x.fillRect(u+4,v+hh,ww-8,2);x.fillStyle='rgba(255,255,255,.4)';x.fillRect(u+4,v-1.5,ww-8,1.5);});});
-  const glowT=cv(FW*PX/2,FH*PX/2,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.scale(.5,.5);slots.forEach(([sx,sy,sw])=>{const [u,v]=Cx(sx,sy+.085);const gr=x.createLinearGradient(0,v,0,v+.17*PX);gr.addColorStop(0,'#000');gr.addColorStop(1,'#fff');x.fillStyle=gr;rr(x,u+6,v,sw*PX-12,.17*PX,.08*PX);x.fill();});});
-  glowT.encoding=THREE.LinearEncoding;
-  const faceM=new THREE.MeshPhysicalMaterial({map:faceT,transparent:true,roughness:.3,clearcoat:1,clearcoatRoughness:.12,emissive:'#ff5a1a',emissiveMap:glowT,emissiveIntensity:0,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false});
-  faceM.userData.ownEnv=true;
-  {const f=new THREE.Mesh(new THREE.PlaneGeometry(FW,FH),faceM);f.position.set(0,YC,ZF+.002);f.renderOrder=1;g.add(f);}
-  const SX=v=>v;
-  /* 그릴 감지 영역 */
-  const grill=new THREE.Mesh(new THREE.BoxGeometry(8.3,3.8,.6),new THREE.MeshBasicMaterial({visible:false}));grill.position.set(1.4,YC,ZF+.2);g.add(grill);tag(grill,'grill','그릴 — 찬 바람을 빨아들이고 더운 바람이 나오는 곳');
-  /* 스위치: 둥근 검은 다이얼(흰 점) — 끔, 1, 2 */
-  const KX=-FW/2+2.95;
-  const knob=new THREE.Group();knob.position.set(KX,YC,ZF+.02);g.add(knob);
-  {const blk=new THREE.MeshPhysicalMaterial({color:'#0e0e0f',roughness:.3,clearcoat:.8,clearcoatRoughness:.15});
-   const k=new THREE.Mesh(new THREE.CylinderGeometry(.62,.66,.34,48),blk);k.rotation.x=Math.PI/2;k.position.z=.12;k.castShadow=true;knob.add(k);
-   const dome=new THREE.Mesh(new THREE.SphereGeometry(.62,40,12,0,Math.PI*2,0,Math.PI*.18),blk);dome.rotation.x=Math.PI/2;dome.position.z=.29-.62*Math.cos(Math.PI*.18);knob.add(dome);
-   const dot=new THREE.Mesh(new THREE.CircleGeometry(.07,16),new THREE.MeshBasicMaterial({color:'#f4f2ea'}));dot.position.set(.36,0,.315);knob.add(dot);
-   const hit=new THREE.Mesh(new THREE.BoxGeometry(1.7,1.7,1),new THREE.MeshBasicMaterial({visible:false}));hit.position.z=.3;knob.add(hit);}
-  tag(knob,'knob','스위치 — 돌려서 끄기, 1단, 2단');
-  /* 오른쪽 끝 작은 나사 */
-  {const s=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.05,12),new THREE.MeshStandardMaterial({color:'#8a1f19',roughness:.4}));s.rotation.z=Math.PI/2;s.position.set(W/2+.005,YC+.6,1.2);g.add(s);}
-  /* 전원선: 왼쪽 옆면에서 나와 바닥으로 */
-  {const path=new THREE.CatmullRomCurve3([new THREE.Vector3(-W/2+.2,YC-.2,-1.2),new THREE.Vector3(-W/2-1.4,YC-.4,-1.4),new THREE.Vector3(-W/2-3,.5,-2.6),new THREE.Vector3(-W/2-5.5,.22,-5.5),new THREE.Vector3(-W/2-6.5,.22,-10)]);
-   const cord=new THREE.Mesh(new THREE.TubeGeometry(path,60,.2,10,false),new THREE.MeshStandardMaterial({color:'#2a2a2c',roughness:.55}));cord.castShadow=true;g.add(cord);
-   const boot=new THREE.Mesh(new THREE.CylinderGeometry(.34,.28,1.2,20),new THREE.MeshPhysicalMaterial({color:'#2a2a2c',roughness:.5,clearcoat:.3}));boot.rotation.z=Math.PI/2;boot.position.set(-W/2-.35,YC-.22,-1.25);g.add(boot);}
-  /* 바람 줄기: 그릴 앞으로 흘러나가는 옅은 선 */
-  const air=new THREE.Group();g.add(air);const streaks=[];
-  const airM=new THREE.MeshBasicMaterial({color:'#8aa7c2',transparent:true,opacity:0,depthWrite:false});
-  for(let i=0;i<34;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.035,1.6),airM.clone());m.rotation.x=-Math.PI/2;air.add(m);streaks.push({m,t:Math.random(),x:-2+Math.random()*7.4,y:YC-1.5+Math.random()*3,sp:.6+Math.random()*.6});}
+  const tag=(o,kind,label)=>{o.traverse(c=>{c.userData={kind,label}});interactive.push(o)};
+  const W=23.5,H=15.2,D=14.5,FT=.38,YC=H/2+FT,ZF=D/2,RAD=2.1,LIP=1.15;
+  const rrShape=(w,h,r)=>{const s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s};
+  const shell=new THREE.MeshPhysicalMaterial({color:'#c4c4b9',roughness:.38,clearcoat:.5,clearcoatRoughness:.22,envMapIntensity:.1});shell.userData.ownEnv=true;
+  /* 몸통(베이클라이트): 앞뒤 테두리를 남기고 가운데는 안쪽으로 */
+  const PW=W-2*LIP,PH=H-2*LIP,PR=.95,BV=.42;
+  {const body=new THREE.ExtrudeGeometry(rrShape(W-2*BV,H-2*BV,RAD-BV),{depth:D-2*BV-1.6,bevelEnabled:true,bevelThickness:BV,bevelSize:BV,bevelSegments:6,curveSegments:20});
+   const m=new THREE.Mesh(body,shell);m.position.set(0,YC,-D/2+BV+.8);m.castShadow=m.receiveShadow=true;g.add(m);
+   [1,-1].forEach(sd=>{const s=rrShape(W-2*BV,H-2*BV,RAD-BV);s.holes.push(rrShape(PW,PH,PR));
+    const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:1.2-2*BV,bevelEnabled:true,bevelThickness:BV,bevelSize:BV,bevelSegments:6,curveSegments:20}),shell);
+    fr.position.set(0,YC,sd>0?ZF-1.2+BV:-ZF+BV);fr.castShadow=fr.receiveShadow=true;g.add(fr);});}
+  /* 발 4개 */
+  {const fm=new THREE.MeshStandardMaterial({color:'#bdbdb3',roughness:.6});[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>{const f=new THREE.Mesh(new THREE.BoxGeometry(1.6,FT,1.1),fm);f.position.set(sx*(W/2-2.4),FT/2,sz*(D/2-1.6));g.add(f);});}
+  /* ---- 앞판: 구멍 뚫린 강판 + 안쪽 천 ---- */
+  const DX=5.25,DY=.85,R1=4.0,R0=3.3,PX=40,PITCH=.585,HR=.175;
+  const Cx=(x,y)=>[(x+PW/2)*PX,(PH/2-y)*PX];
+  const plateT=cv(Math.round(PW*PX),Math.round(PH*PX),(x,w,h)=>{
+   const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#d9d8cf');gr.addColorStop(1,'#c6c5bb');x.fillStyle=gr;x.fillRect(0,0,w,h);
+   const nx=Math.floor((PW-.5)/PITCH),ny=Math.floor((PH-.5)/PITCH),x0=-(nx-1)*PITCH/2,y0=(ny-1)*PITCH/2;
+   for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const hx=x0+i*PITCH,hy=y0-j*PITCH;if(Math.hypot(hx-DX,hy-DY)<R1+.2)continue;
+    const [a,b]=Cx(hx,hy),r=HR*PX;const hg=x.createRadialGradient(a,b-r*.2,r*.2,a,b,r);hg.addColorStop(0,'#b2aa98');hg.addColorStop(.7,'#958d7b');hg.addColorStop(1,'#4a463d');
+    x.fillStyle=hg;x.beginPath();x.arc(a,b,r,0,7);x.fill();
+    x.strokeStyle='rgba(60,54,44,.4)';x.lineWidth=1;x.beginPath();for(let k=-2;k<=2;k++){x.moveTo(a-r*.8,b+k*r*.33);x.lineTo(a+r*.8,b+k*r*.33);x.moveTo(a+k*r*.33,b-r*.8);x.lineTo(a+k*r*.33,b+r*.8);}x.stroke();
+    x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=1.2;x.beginPath();x.arc(a,b,r+.6,.15*Math.PI,.85*Math.PI);x.stroke();}
+  });
+  plateT.repeat.set(1/PW,1/PH);plateT.offset.set(.5,.5);
+  const plateM=new THREE.MeshPhysicalMaterial({map:plateT,metalness:.25,roughness:.48,clearcoat:.25,clearcoatRoughness:.4});
+  {const p=new THREE.Mesh(new THREE.ShapeGeometry(rrShape(PW+.02,PH+.02,PR),16),plateM);p.position.set(0,YC,ZF-.55);p.receiveShadow=true;g.add(p);
+   const core=new THREE.Mesh(new THREE.BoxGeometry(PW-.2,PH-.2,.5),new THREE.MeshStandardMaterial({color:'#5f5b52',roughness:.9}));core.position.set(0,YC,ZF-.85);g.add(core);}
+  /* ---- 다이얼 면 ---- */
+  const FPX=120;
+  const faceT=cv(Math.round(2*R0*FPX),Math.round(2*R0*FPX),(x,w,h)=>{const c=w/2,P=v=>v*FPX;
+   const fg=x.createRadialGradient(c*.8,c*.7,P(.3),c,c,c);fg.addColorStop(0,'#e4e5e2');fg.addColorStop(.7,'#cbcdca');fg.addColorStop(1,'#a9aba8');x.fillStyle=fg;x.fillRect(0,0,w,h);
+   const pol=(r,deg)=>{const a=deg*Math.PI/180;return[c+Math.sin(a)*P(r),c-Math.cos(a)*P(r)]};
+   x.strokeStyle='#1d1d1c';x.fillStyle='#1d1d1c';x.textAlign='center';x.textBaseline='middle';
+   /* 바깥 눈금 + MW 숫자 */
+   const mw=[['1.5',-72],['1.2',-50],['1.0',-26],['0.8',2],['0.7',22],['0.6',48],['0.55',70]];
+   for(let d=-74;d<=74;d+=6.2){const big=Math.abs(((d+74)/6.2)%2)<.1;const [a1,b1]=pol(2.12,d),[a2,b2]=pol(big?2.42:2.3,d);x.lineWidth=big?P(.07):P(.035);x.beginPath();x.moveTo(a1,b1);x.lineTo(a2,b2);x.stroke();}
+   x.font=`500 ${P(.27)}px Inter,sans-serif`;mw.forEach(([t,d])=>{const [a,b]=pol(2.78,d);x.fillText(t,a,b);});
+   /* 안쪽 눈금 + UKW 숫자 */
+   for(let d=-62;d<=40;d+=7){const [a1,b1]=pol(1.55,d),[a2,b2]=pol(1.78,d);x.lineWidth=P(.035);x.beginPath();x.moveTo(a1,b1);x.lineTo(a2,b2);x.stroke();}
+   x.font=`500 ${P(.24)}px Inter,sans-serif`;[['100',-44],['95',-6],['90',32]].forEach(([t,d])=>{const [a,b]=pol(1.98,d);x.fillText(t,a,b);});
+   x.font=`500 ${P(.18)}px Inter,sans-serif`;x.fillText('MW',c-P(2.5),c+P(.42));x.fillText('UKW',c-P(1.75),c+P(.42));x.fillText('MHz',c+P(1.75),c+P(.42));x.fillText('MHz',c+P(2.5),c+P(.42));
+   /* BRAUN 로고 */
+   x.font=`700 ${P(.42)}px Inter,sans-serif`;x.fillText('BRAUN',c,c+P(1.72));
+   /* 램프 테두리 */
+   x.fillStyle='#4a4a46';x.beginPath();x.arc(c,c+P(2.3),P(.1),0,7);x.fill();
+  });
+  const dial=new THREE.Group();dial.position.set(DX,YC+DY,ZF-.5);g.add(dial);
+  {const f=new THREE.Mesh(new THREE.CircleGeometry(R0+.05,64),new THREE.MeshPhysicalMaterial({map:faceT,metalness:.35,roughness:.38,clearcoat:.4,clearcoatRoughness:.25}));f.position.z=.04;dial.add(f);}
+  /* 가운데 흰 원판 */
+  const white=new THREE.MeshPhysicalMaterial({color:'#ecebe3',roughness:.3,clearcoat:.8,clearcoatRoughness:.12,envMapIntensity:.08});white.userData.ownEnv=true;
+  {const d=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.02,.32,48),white);d.rotation.x=Math.PI/2;d.position.z=.2;d.castShadow=true;dial.add(d);}
+  /* 램프 */
+  const lampM=new THREE.MeshBasicMaterial({color:'#3a2a14'});
+  {const l=new THREE.Mesh(new THREE.CircleGeometry(.075,20),lampM);l.position.set(0,-2.3,.06);dial.add(l);}
+  /* 빨간 바늘 */
+  const needle=new THREE.Group();needle.position.z=.09;dial.add(needle);
+  {const n=new THREE.Mesh(new THREE.BoxGeometry(.045,2.05,.02),new THREE.MeshBasicMaterial({color:'#d22a1e'}));n.position.y=1.08+1.02;needle.add(n);}
+  /* 선국 링: 연분홍 반투명 플라스틱, 점 무늬 손잡이 */
+  const ringT=cv(512,512,(x,w,h)=>{const c=w/2,s=w/(2*R1);x.fillStyle='#e2bba2';x.fillRect(0,0,w,h);
+   for(let i=0;i<40;i++){const a=i/40*Math.PI*2,r=(R0+R1)/2*s;x.fillStyle='rgba(160,108,84,.55)';x.beginPath();x.arc(c+Math.cos(a)*r,c+Math.sin(a)*r,.13*s,0,7);x.fill();
+    x.fillStyle='rgba(255,240,230,.35)';x.beginPath();x.arc(c+Math.cos(a)*r-1,c+Math.sin(a)*r-1,.07*s,0,7);x.fill();}});
+  ringT.repeat.set(1/(2*R1),1/(2*R1));ringT.offset.set(.5,.5);
+  const ring=new THREE.Group();dial.add(ring);
+  {const s=new THREE.Shape();s.absarc(0,0,R1-.12,0,Math.PI*2,false);const hole=new THREE.Path();hole.absarc(0,0,R0+.12,0,Math.PI*2,true);s.holes.push(hole);
+   const m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.42,bevelEnabled:true,bevelThickness:.18,bevelSize:.12,bevelSegments:6,curveSegments:96}),new THREE.MeshPhysicalMaterial({map:ringT,roughness:.42,clearcoat:.5,clearcoatRoughness:.25}));
+   m.position.z=.02;m.castShadow=true;ring.add(m);}
+  const ringHit=new THREE.Mesh(new THREE.CylinderGeometry(R1+.3,R1+.3,.9,48),new THREE.MeshBasicMaterial({visible:false}));ringHit.rotation.x=Math.PI/2;ringHit.position.z=.4;dial.add(ringHit);
+  tag(ringHit,'tune','선국 링 — 좌우로 끌어 돌려 방송 찾기');
+  /* ---- 앞면 노브 2개: 왼쪽 음량(전원 겸), 오른쪽 밴드 ---- */
+  const KY=YC+DY-5.6,KR=.9;
+  const mkKnob=(x,fin)=>{const k=new THREE.Group();k.position.set(x,KY,ZF-.55);g.add(k);
+   const c=new THREE.Mesh(new THREE.CylinderGeometry(KR*.94,KR,.85,48),white);c.rotation.x=Math.PI/2;c.position.z=.42;c.castShadow=true;k.add(c);
+   const top=new THREE.Mesh(new THREE.SphereGeometry(KR*.94,40,10,0,Math.PI*2,0,.42),white);top.rotation.x=Math.PI/2;top.position.z=.85-KR*.94*Math.cos(.42);k.add(top);
+   if(fin){const f=new THREE.Mesh(new THREE.BoxGeometry(.22,KR*1.7,.32),white);f.position.z=.98;f.castShadow=true;k.add(f);}
+   else{const d=new THREE.Mesh(new THREE.CircleGeometry(.07,16),new THREE.MeshBasicMaterial({color:'#9a978c'}));d.position.set(0,KR*.62,.91);k.add(d);}
+   const hit=new THREE.Mesh(new THREE.CylinderGeometry(KR+.45,KR+.45,1.4,24),new THREE.MeshBasicMaterial({visible:false}));hit.rotation.x=Math.PI/2;hit.position.z=.5;k.add(hit);return k};
+  const kVol=mkKnob(DX-2.4,false),kBand=mkKnob(DX+2.6,true);
+  tag(kVol,'vol','음량 노브 — 돌려서 음량, 끝까지 내리면 꺼짐');tag(kBand,'band','밴드 노브 — 돌려서 MW, UKW 전환');
+  /* ---- 뒷면: 구멍 판, 표기, 나사, Ton 노브, 단자 ---- */
+  const backT=cv(Math.round(PW*PX),Math.round(PH*PX),(x,w,h)=>{x.fillStyle='#dedcd4';x.fillRect(0,0,w,h);
+   const nx=27,ny=13,x0=-(nx-1)*.62/2,y0=PH/2-1.4;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const [a,b]=Cx(x0+i*.62,y0-j*.62);x.fillStyle='#1d1c1a';x.beginPath();x.arc(a,b,.17*PX,0,7);x.fill();}
+   x.save();x.fillStyle='#232220';x.font=`700 ${.62*PX}px Inter,sans-serif`;x.textBaseline='middle';const [ta,tb]=Cx(-PW/2+1.1,-PH/2+1.3);x.fillText('Braun SK 2/2',ta,tb);
+   x.font=`500 ${.32*PX}px Inter,sans-serif`;const [ua,ub]=Cx(PW/2-3.6,PH/2-.9);x.fillText('200 Ohm',ua,ub);const [va,vb]=Cx(2.1,-PH/2+3.2);x.fillText('Ton',va,vb);x.restore();});
+  backT.repeat.set(1/PW,1/PH);backT.offset.set(.5,.5);
+  {const b=new THREE.Mesh(new THREE.ShapeGeometry(rrShape(PW+.02,PH+.02,PR),16),new THREE.MeshPhysicalMaterial({map:backT,roughness:.5,clearcoat:.2}));b.rotation.y=Math.PI;b.position.set(0,YC,-ZF+.55);g.add(b);
+   const sm=new THREE.MeshStandardMaterial({color:'#9c9c96',metalness:.7,roughness:.35});[[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sy])=>{const s=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.12,24),sm);s.rotation.x=Math.PI/2;s.position.set(sx*(PW/2-.55),YC+sy*(PH/2-.55),-ZF+.5);g.add(s);
+    const sl=new THREE.Mesh(new THREE.BoxGeometry(.5,.07,.05),new THREE.MeshBasicMaterial({color:'#4b4b47'}));sl.position.set(sx*(PW/2-.55),YC+sy*(PH/2-.55),-ZF+.43);sl.rotation.z=.6*sx;g.add(sl);});
+   const jack=new THREE.Mesh(new THREE.BoxGeometry(2.2,.9,.2),new THREE.MeshPhysicalMaterial({color:'#1b1b1a',roughness:.4,clearcoat:.4}));jack.position.set(1.2,YC-PH/2+2.0,-ZF+.5);g.add(jack);}
+  const kTon=new THREE.Group();kTon.position.set(-2.1,YC-PH/2+2.2,-ZF+.55);kTon.rotation.y=Math.PI;g.add(kTon);
+  {const blk=new THREE.MeshPhysicalMaterial({color:'#111111',roughness:.35,clearcoat:.7});const c=new THREE.Mesh(new THREE.CylinderGeometry(.48,.52,.6,32),blk);c.rotation.x=Math.PI/2;c.position.z=.3;c.castShadow=true;kTon.add(c);
+   const m=new THREE.Mesh(new THREE.BoxGeometry(.08,.4,.04),new THREE.MeshBasicMaterial({color:'#d8d6cc'}));m.position.set(0,.22,.61);kTon.add(m);
+   const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,1.2,20),new THREE.MeshBasicMaterial({visible:false}));hit.rotation.x=Math.PI/2;hit.position.z=.4;kTon.add(hit);}
+  tag(kTon,'ton','Ton 노브 — 돌려서 음색 조절');
+  /* 전원선: 뒷면 오른쪽 아래에서 나와 뒤로 */
+  {const path=new THREE.CatmullRomCurve3([new THREE.Vector3(PW/2-1,YC-PH/2+1.6,-ZF+.3),new THREE.Vector3(PW/2+.5,YC-PH/2+1.2,-ZF-1.6),new THREE.Vector3(PW/2+2.4,.3,-ZF-4),new THREE.Vector3(PW/2+5,.24,-ZF-9)]);
+   const cord=new THREE.Mesh(new THREE.TubeGeometry(path,60,.17,10,false),new THREE.MeshStandardMaterial({color:'#efefea',roughness:.5}));cord.castShadow=true;g.add(cord);}
   /* ---- 상태, 소리 ---- */
-  let lvl=0,lvlV=0,spin=0,nodes=null;
+  const TH_MIN=-1.22,TH_MAX=1.22;
+  const BANDS=[[{a:-.86,s:0},{a:.08,s:1},{a:.92,s:2}],[{a:-.62,s:3},{a:.34,s:4},{a:1.06,s:0}]];
+  let th=-.86,thV=-.86,vol=.5,volV=.5,band=1,bandV=1,ton=.6,tonV=.6,rp=null,radio=null,lamp=0,curBand=-1;
+  const power=()=>vol>.04;
+  const C=new THREE.Vector3();
   const scr=v=>{const p=v.clone().project(camera),r=renderer.domElement.getBoundingClientRect();return[(p.x+1)/2*r.width+r.left,(1-p.y)/2*r.height+r.top]};
-  const anchors=[()=>g.localToWorld(new THREE.Vector3(KX,YC+1.6,ZF+.4)),()=>g.localToWorld(new THREE.Vector3(3.5,YC+2.4,ZF+.4))];
-  const audioNodes=()=>{const ac=AU.ac;const s=ac.createBufferSource();s.buffer=AU.nb;s.loop=true;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.Q.value=.6;bp.frequency.value=900;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5000;const ga=ac.createGain();ga.gain.value=0;s.connect(bp).connect(lp).connect(ga).connect(AU.mech);s.start();
-   const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=120;const ol=ac.createBiquadFilter();ol.type='lowpass';ol.frequency.value=700;const go=ac.createGain();go.gain.value=0;o.connect(ol).connect(go).connect(AU.mech);o.start();
-   const o2=ac.createOscillator();o2.type='sine';o2.frequency.value=240;const g2=ac.createGain();g2.gain.value=0;o2.connect(g2).connect(AU.mech);o2.start();return{bp,ga,o,go,o2,g2}};
+  const sigOf=a=>{let best=0,bi=-1;BANDS[band].forEach((s,i)=>{const v=Math.exp(-Math.pow((a-s.a)/(band?.11:.075),2));if(v>best){best=v;bi=i;}});return[best,bi]};
+  const anchors=[()=>g.localToWorld(new THREE.Vector3(DX-R1*.72,YC+DY+R1*.72,ZF+.2)),()=>g.localToWorld(new THREE.Vector3(DX-2.4,KY+1.6,ZF+.6)),()=>g.localToWorld(new THREE.Vector3(DX+2.6,KY+1.6,ZF+.6))];
+  const knobDown=(k,kind,e,extra)=>{const c=scr(k.getWorldPosition(C));return Object.assign({kind,c,a:Math.atan2(e.clientY-c[1],e.clientX-c[0]),acc:0,x:e.clientX,y:e.clientY},extra)};
+  const turn=(d,e)=>{const a=Math.atan2(e.clientY-d.c[1],e.clientX-d.c[0]);let da=a-d.a;da=Math.atan2(Math.sin(da),Math.cos(da));d.a=a;
+   const far=Math.hypot(e.clientX-d.c[0],e.clientY-d.c[1])>26;if(!far){const lin=((e.clientX-d.x)-(e.clientY-d.y))/60;d.x=e.clientX;d.y=e.clientY;return lin;}d.x=e.clientX;d.y=e.clientY;return da};
   return{
-   group:g,interactive,anchors,minD:16,maxD:70,shadow:14,noFit:[air],
-   preset:{thumb:{p:new THREE.Vector3(10,10,23),t:new THREE.Vector3(0,2.4,1)},persp:{p:new THREE.Vector3(8.5,8.5,20),t:new THREE.Vector3(0,2.5,1.2)}},
-   part(u){return u.kind==='knob'?1:u.kind==='grill'?2:0},
+   group:g,interactive,anchors,minD:24,maxD:95,shadow:22,
+   preset:{thumb:{p:new THREE.Vector3(13,11.5,36),t:new THREE.Vector3(0,7.4,0)},persp:{p:new THREE.Vector3(11,10,32),t:new THREE.Vector3(0,7.6,0)}},
+   part(u){return{tune:1,vol:2,band:3,ton:4}[u.kind]||0},
    hoverable(){return true},
-   label(u){if(u.kind==='knob')return['스위치 | 꺼짐 — 오른쪽으로 돌려 켜기','스위치 | 1단 — 더 돌리면 2단, 왼쪽은 끄기','스위치 | 2단 — 왼쪽으로 돌려 줄이기'][lvl];return u.label},
-   down(u,e){if(u.kind==='knob'){const c=scr(knob.getWorldPosition(new THREE.Vector3()));return{kind:'knob',c,a0:Math.atan2(e.clientY-c[1],e.clientX-c[0]),l0:lvl,x:e.clientX,y:e.clientY};}return null},
-   move(d,e){if(d.kind!=='knob')return;const a=Math.atan2(e.clientY-d.c[1],e.clientX-d.c[0]);let da=a-d.a0;da=Math.atan2(Math.sin(da),Math.cos(da));const far=Math.hypot(e.clientX-d.c[0],e.clientY-d.c[1])>34&&Math.hypot(d.x-d.c[0],d.y-d.c[1])>20,lin=((e.clientX-d.x)-(e.clientY-d.y))/42;
-    const n=Math.min(2,Math.max(0,Math.round(d.l0+(far?da/.9:lin))));if(n!==lvl){lvl=n;burst(n?3200:2800,3,.018,.5);thump(n?230:190,.045,.32);}},
+   label(u){if(u.kind==='vol')return power()?'음량 노브 | 켜짐 — 끝까지 내리면 꺼짐':'음량 노브 | 꺼짐 — 오른쪽으로 돌려 켜기';if(u.kind==='band')return band?'밴드 노브 | UKW — 돌려서 MW로':'밴드 노브 | MW — 돌려서 UKW로';return u.label},
+   down(u,e){
+    if(u.kind==='tune')return knobDown(dial,'tune',e);
+    if(u.kind==='vol')return knobDown(kVol,'vol',e);
+    if(u.kind==='band')return knobDown(kBand,'band',e,{acc2:0});
+    if(u.kind==='ton')return knobDown(kTon,'ton',e);
+    return null},
+   move(d,e){
+    if(d.kind==='tune'){const da=turn(d,e)*.55,pv=th;th=Math.min(TH_MAX,Math.max(TH_MIN,th+da));d.acc+=Math.abs(th-pv);if(d.acc>.05){d.acc=0;burst(4800,6,.006,.06);}
+     if((pv>TH_MIN&&th<=TH_MIN)||(pv<TH_MAX&&th>=TH_MAX))thump(220,.03,.2);}
+    if(d.kind==='vol'){const was=power();vol=Math.min(1,Math.max(0,vol+turn(d,e)/4.2));d.acc+=1;if(was!==power()){burst(was?3000:3400,3,.02,.45);thump(was?200:250,.04,.3);}else if(d.acc%6===0)burst(5400,6,.005,.05);}
+    if(d.kind==='band'){d.acc2+=turn(d,e);if(Math.abs(d.acc2)>.5){const n=d.acc2>0?1:0;d.acc2=0;if(n!==band){band=n;burst(2600,3,.02,.5);thump(170,.05,.35);}}}
+    if(d.kind==='ton'){const pv=ton;ton=Math.min(1,Math.max(0,ton+turn(d,e)/4));d.acc+=Math.abs(ton-pv);if(d.acc>.06){d.acc=0;burst(6000,7,.005,.06);}}},
    end(){},
    step(dt,running){
-    lvlV+=(lvl-lvlV)*ease(16,dt);knob.rotation.z=-(lvlV-1)*1.05;
-    const target=lvl===0?0:lvl===1?.62:1;spin+=(target-spin)*ease(target>spin?1.6:.9,dt);
-    faceM.emissiveIntensity=Math.max(0,(spin-.55))*1.1*(lvl===2?1:.4);
-    /* 미세한 진동 */
-    g.children[0].position.x=spin>.05?(Math.sin(performance.now()*.09)*.004*spin):0;
-    streaks.forEach(s=>{s.t+=dt*s.sp*(.4+spin*1.6);if(s.t>1){s.t=0;s.x=-2+Math.random()*7.4;s.y=YC-1.5+Math.random()*3;}s.m.position.set(s.x+Math.sin(s.t*6+s.y)*.12,s.y,ZF+.9+s.t*7);s.m.material.opacity=spin*.32*Math.sin(Math.PI*s.t);s.m.material.color.set(lvl===2?'#c9a28a':'#8aa7c2');});
-    if(!running)return;const ac=AU.ac;if(!ac)return;if(!nodes)nodes=audioNodes();const t=ac.currentTime;
-    nodes.ga.gain.setTargetAtTime(spin*spin*.55,t,.05);nodes.bp.frequency.setTargetAtTime(500+spin*1400,t,.08);
-    nodes.go.gain.setTargetAtTime(spin*.05,t,.05);nodes.o.frequency.setTargetAtTime(60+spin*150,t,.08);nodes.g2.gain.setTargetAtTime(spin*.02,t,.05);nodes.o2.frequency.setTargetAtTime(120+spin*300,t,.08);},
-   stop(){lvl=0;if(nodes&&AU.ac){const t=AU.ac.currentTime;nodes.ga.gain.setTargetAtTime(0,t,.1);nodes.go.gain.setTargetAtTime(0,t,.1);nodes.g2.gain.setTargetAtTime(0,t,.1);}}
+    thV+=(th-thV)*ease(28,dt);volV+=(vol-volV)*ease(22,dt);bandV+=(band-bandV)*ease(18,dt);tonV+=(ton-tonV)*ease(22,dt);
+    needle.rotation.z=-thV;ring.rotation.z=-thV*2.2;kVol.rotation.z=-(volV-.5)*4.6;kBand.rotation.z=-(bandV-.5)*1.4;kTon.rotation.z=(tonV-.5)*4.2;
+    lamp+=((power()?1:0)-lamp)*ease(power()?3:6,dt);lampM.color.setRGB(.23+lamp*.77,.16+lamp*.6,.08+lamp*.22);
+    const ac=AU.ac;if(!ac||!running)return;const t=ac.currentTime,on=power();
+    if(!radio){radio=ac.createBiquadFilter();radio.connect(AU.master);}
+    if(curBand!==band){curBand=band;if(band){radio.type='lowpass';radio.frequency.value=6500;radio.Q.value=.4;}else{radio.type='bandpass';radio.frequency.value=1150;radio.Q.value=.6;}if(rp)rp.stop();}
+    const [sig,si]=sigOf(th);
+    AU.master.gain.setTargetAtTime(on?vol*1.1:0,t,.05);AU.low.gain.setTargetAtTime(-6+tonV*4,t,.1);AU.high.gain.setTargetAtTime(-14+tonV*14,t,.1);
+    setLoop(AU.static,on?(band?.16:.34)*(1-sig)+.015:0);setLoop(AU.crackle,on&&!band?.05*(1-sig):0);setLoop(AU.tone,0);
+    if(!rp)rp=musPlayer(radio);
+    if(on&&sig>.03){rp.start(BANDS[band][si].s%MUS.urls.length);rp.set(.85*sig,1);if(!band)radio.frequency.setTargetAtTime(500+1100*sig,t,.06);}else if(rp.on){rp.set(0);if(sig<.01)rp.stop();}},
+   stop(){if(rp)rp.stop();if(AU.ac){setLoop(AU.static,0);setLoop(AU.crackle,0);setLoop(AU.tone,0);AU.master.gain.setTargetAtTime(0,AU.ac.currentTime,.05);AU.low.gain.setTargetAtTime(0,AU.ac.currentTime,.1);AU.high.gain.setTargetAtTime(0,AU.ac.currentTime,.1);}}
   };
  })();
 
@@ -1610,7 +1675,7 @@ const SK=(()=>{
 /* snapshot for ring */
 const SNAP_W=1200,SNAP_H=900;
 const lives=[...document.querySelectorAll('canvas[data-live]')].map(cv=>{cv.closest('.rw__model').classList.add('has-snap');return{cv,ctx:cv.getContext('2d'),id:cv.dataset.live,i:+cv.dataset.idx}});
-const angles={},spinDir={sk4:-1,t2:1,tg60:-1,t3:1,et66:-1,tp1:1,ab20:-1,hld4:1};let lastThumb=0,lastRA=0;
+const angles={},spinDir={sk4:-1,t2:1,tg60:-1,t3:1,et66:-1,tp1:1,ab20:-1,sk2:1};let lastThumb=0,lastRA=0;
 /* theme */
 const themeBtn=$('#theme'),metaTheme=document.querySelector('meta[name=theme-color]');
 function setTheme(t,silent){document.documentElement.dataset.theme=t;const d=t==='dark';themeBtn.setAttribute('aria-pressed',String(d));themeBtn.setAttribute('aria-label',d?'라이트 모드로 전환':'다크 모드로 전환');
