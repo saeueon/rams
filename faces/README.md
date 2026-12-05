@@ -5,10 +5,11 @@
 아래 이름으로 이미지를 넣으면 그중 하나가 랜덤으로 나와요. 확장자는 png, jpg, jpeg, webp 모두 돼요.
 
 ```
-faces/rams-1.png
-faces/rams-2.png
-faces/rams-3.png
-faces/rams-4.png
+faces/rams2.png
+faces/rams4.png
+faces/rams5.png
+faces/rams6.png
+(rams-1 ~ rams-4 이름도 인식해요)
 ```
 
 - 배경이 투명하거나 흰색인 세로 인물 컷이 가장 자연스러워요.

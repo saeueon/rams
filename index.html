@@ -1849,7 +1849,7 @@ kick();
 }
 
 /* ============ 눈치 — 거칠게 다루면 제품 뒤에 얼굴이 크게, 화면 아래엔 한마디 ============
-   faces/ 폴더의 이미지(rams-1 ~ rams-4, png 또는 jpg) 중 하나가 랜덤으로 나와요.
+   faces/ 폴더의 이미지(rams2, rams4, rams5, rams6 등, png 또는 jpg) 중 하나가 랜덤으로 나와요.
    이미지가 없으면 선으로 그린 오리지널 얼굴로 대신해요. */
 (()=>{
  const host=document.getElementById('glare'),st=document.getElementById('lb').parentElement;if(!host||!st)return;
@@ -1857,7 +1857,7 @@ kick();
  const LINES=['살살 만져.','무슨 일 있니?','힘이 왜 이렇게 세니.','그거 다시 못 구해.','디자이너잖아, 우아하게.','숨 한 번 쉬고 다시 만져볼까?','오늘 많이 힘들었구나.','Weniger, aber sanfter.'];
  /* 사진 미리 불러오기: 실제로 열리는 파일만 후보로 */
  const PICS=[];
- ['rams-1','rams-2','rams-3','rams-4'].forEach(n=>{const tryExt=(ex,i)=>{if(i>=ex.length)return;const im=new Image();im.onload=()=>PICS.push(im.src);im.onerror=()=>tryExt(ex,i+1);im.src=`faces/${n}.${ex[i]}`};tryExt(['png','jpg','jpeg','webp'],0)});
+ ['rams2','rams4','rams5','rams6','rams-1','rams-2','rams-3','rams-4'].forEach(n=>{const tryExt=(ex,i)=>{if(i>=ex.length)return;const im=new Image();im.onload=()=>PICS.push(im.src);im.onerror=()=>tryExt(ex,i+1);im.src=`faces/${n}.${ex[i]}`};tryExt(['png','jpg','webp'],0)});
  const eye=(cx,dx,dy,lid)=>`<circle cx="${cx}" cy="96" r="13" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="${cx+dx}" cy="${96+dy}" r="5.5" fill="currentColor"/>${lid?`<path d="M${cx-14} ${96-lid} H${cx+14}" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`:''}`;
  const FACES=[
   ()=>{const d=Math.random()<.5?-6:6;return eye(72,d,2,7)+eye(128,d,2,7)+'<path d="M58 70 L86 74 M114 74 L142 70" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M84 146 H116" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>'},
