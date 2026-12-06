@@ -168,7 +168,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 /* 눈치 주는 얼굴: 거칠게 만지거나 연타하면 제품 뒤로 살짝 */
 .rw__glare{position:absolute;inset:88px 48px 64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none;z-index:0;opacity:0;color:var(--ink)}
 .rw__glare svg{width:min(62vh,520px);height:auto;filter:blur(.4px)}
-.rw__glare.is-pic{inset:0}.rw__glare img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:center bottom;filter:grayscale(1) contrast(1.05);align-self:center;margin-top:auto}
+.rw__glare.is-pic{inset:0;justify-content:flex-end;gap:0;transform-origin:50% 100%}.rw__glare img{display:block;height:88%;width:auto;max-width:100%;object-fit:contain;object-position:center bottom;filter:grayscale(1) contrast(1.05)}
 .rw__glare.is-on{animation:rwGlare 3.6s var(--ease) forwards}
 @keyframes rwGlare{0%{opacity:0;transform:var(--g0)}14%{opacity:var(--ga)}72%{opacity:var(--ga);transform:var(--g1)}100%{opacity:0;transform:var(--g1)}}
 .rw__lb-stage{z-index:1}
@@ -1871,10 +1871,11 @@ kick();
  const show=()=>{
   const now=performance.now();if(busy||now<cool||!document.querySelector('.rw--zoom'))return;
   busy=true;const dark=document.documentElement.dataset.theme==='dark';
-  if(PICS.length){lastPic=pick(PICS.length,lastPic);host.innerHTML=`<img src="${PICS[lastPic]}" alt="">`;host.classList.add('is-pic');host.style.setProperty('--ga',dark?.18:.28);}
+  if(PICS.length){lastPic=pick(PICS.length,lastPic);host.innerHTML=`<img src="${PICS[lastPic]}" alt="">`;host.classList.add('is-pic');host.style.setProperty('--ga',dark?.26:.4);}
   else{host.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="104" r="84" fill="none" stroke="currentColor" stroke-width="3"/>${FACES[Math.random()*FACES.length|0]()}</svg>`;host.classList.remove('is-pic');host.style.setProperty('--ga',dark?.16:.12);}
-  const x=(Math.random()*2-1)*6,y=(Math.random()*2-1)*3,r=(Math.random()*2-1)*4,sc=.95+Math.random()*.1;
-  host.style.setProperty('--g0',`translate(${x}%,${y+4}%) rotate(${r}deg) scale(${sc*.96})`);
+  /* 사진은 제품 영역 바닥에 붙여서 아래에서 슬쩍 올라오게 — 회전, 세로 흔들림 없음 */
+  const pic=PICS.length>0,x=(Math.random()*2-1)*(pic?4:6),y=pic?0:(Math.random()*2-1)*3,r=pic?0:(Math.random()*2-1)*4,sc=pic?.94+Math.random()*.06:.95+Math.random()*.1;
+  host.style.setProperty('--g0',`translate(${x}%,${y+4}%) rotate(${r}deg) scale(${sc*.98})`);
   host.style.setProperty('--g1',`translate(${x}%,${y}%) rotate(${r}deg) scale(${sc})`);
   host.classList.remove('is-on');void host.offsetWidth;host.classList.add('is-on');
   lastLine=pick(LINES.length,lastLine);say(LINES[lastLine]);
