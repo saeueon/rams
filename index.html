@@ -1871,7 +1871,7 @@ kick();
  const show=()=>{
   const now=performance.now();if(busy||now<cool||!document.querySelector('.rw--zoom'))return;
   busy=true;const dark=document.documentElement.dataset.theme==='dark';
-  if(PICS.length){lastPic=pick(PICS.length,lastPic);host.innerHTML=`<img src="${PICS[lastPic]}" alt="">`;host.classList.add('is-pic');host.style.setProperty('--ga',dark?.1:.16);}
+  if(PICS.length){lastPic=pick(PICS.length,lastPic);host.innerHTML=`<img src="${PICS[lastPic]}" alt="">`;host.classList.add('is-pic');host.style.setProperty('--ga',dark?.18:.28);}
   else{host.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="104" r="84" fill="none" stroke="currentColor" stroke-width="3"/>${FACES[Math.random()*FACES.length|0]()}</svg>`;host.classList.remove('is-pic');host.style.setProperty('--ga',dark?.16:.12);}
   const x=(Math.random()*2-1)*6,y=(Math.random()*2-1)*3,r=(Math.random()*2-1)*4,sc=.95+Math.random()*.1;
   host.style.setProperty('--g0',`translate(${x}%,${y+4}%) rotate(${r}deg) scale(${sc*.96})`);
