@@ -1854,7 +1854,7 @@ kick();
 (()=>{
  const host=document.getElementById('glare'),st=document.getElementById('lb').parentElement;if(!host||!st)return;
  const onProd=e=>e.target&&e.target.tagName==='CANVAS'&&document.querySelector('.rw--zoom');
- const LINES=['살살 만져.','무슨 일 있니?','힘이 왜 이렇게 세니.','그거 다시 못 구해.','디자이너잖아, 우아하게.','숨 한 번 쉬고 다시 만져볼까?','오늘 많이 힘들었구나.','Weniger, aber sanfter.'];
+ const LINES=['살살 만져.', '무슨 일 있니?', '힘이 왜 이렇게 세니.', '그거 다시 못 구해.', '디자이너잖아, 우아하게.', '숨 한 번 쉬고 다시 만져볼까?', '오늘 많이 힘들었구나.', '그거 박물관에 있는 거야.', '손에 힘 좀 빼.', '클라이언트가 또 수정하래?', '마감이 코앞이구나.', '이건 클리커가 아니라 작품이야.', '더 적게, 그러나 더 살살.', '나도 이렇게 안 만졌어.', '다이얼한테 사과해.', '천천히 돌려야 소리가 예뻐.', '괜찮아, 오늘만 봐줄게.', '그렇게 누른다고 컨펌 안 나.', '커피 한 잔 하고 와.', '좋은 디자인은 부드럽게 다뤄야 해.'];
  /* 사진 미리 불러오기: 실제로 열리는 파일만 후보로 */
  const PICS=[];
  ['rams2','rams4','rams5','rams6','rams-1','rams-2','rams-3','rams-4'].forEach(n=>{const tryExt=(ex,i)=>{if(i>=ex.length)return;const im=new Image();im.onload=()=>PICS.push(im.src);im.onerror=()=>tryExt(ex,i+1);im.src=`faces/${n}.${ex[i]}`};tryExt(['png','jpg','webp'],0)});
