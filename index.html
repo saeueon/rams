@@ -1854,7 +1854,7 @@ kick();
 (()=>{
  const host=document.getElementById('glare'),st=document.getElementById('lb').parentElement;if(!host||!st)return;
  const onProd=e=>e.target&&e.target.tagName==='CANVAS'&&document.querySelector('.rw--zoom');
- const LINES=['살살 만져', '조금만 천천히', '살살 다뤄주면 좋겠어', '조심조심, 부탁해', '그렇게까지 안 눌러도 돼', '힘이 왜 이렇게 세니', '손이 좀 바쁘네', '너무 신났나 봐', '오늘 좀 예민하네', '나 지금 보고 있어', '그거 꽤 오래된 거야', '어머, 깜짝이야', '그렇게 세게?', '다이얼 아프겠다', '살짝만 해도 소리 나', '무슨 일 있니?', '흠, 괜찮은 거지?', '어디 아픈 데는 없고?', '오늘 많이 힘들었구나', '누구 생각하면서 누르는 거야?'];
+ const LINES=['살살 만져', '조금만 천천히', '살살 다뤄주면 좋겠어', '조심조심, 부탁해', '그렇게까지 안 눌러도 돼', '힘이 왜 이렇게 세니', '손이 좀 바쁘네', '너무 신났나 봐', '오늘 좀 예민하네', '나 지금 보고 있어', '그거 꽤 오래된 건데', '어머, 놀랐잖아', '그렇게 세게?', '다이얼 아프겠다', '살짝만 해도 소리 나', '무슨 일 있니?', '흠, 괜찮은 거지?', '어디 아픈 데는 없고?', '오늘 많이 힘들었구나', '누구 생각하면서 누르니?'];
  /* 사진 미리 불러오기: 실제로 열리는 파일만 후보로 */
  const PICS=[];
  ['rams2','rams4','rams5','rams6','rams-1','rams-2','rams-3','rams-4'].forEach(n=>{const tryExt=(ex,i)=>{if(i>=ex.length)return;const im=new Image();im.onload=()=>PICS.push(im.src);im.onerror=()=>tryExt(ex,i+1);im.src=`faces/${n}.${ex[i]}`};tryExt(['png','jpg','webp'],0)});
