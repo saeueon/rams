@@ -129,11 +129,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .rw__label.is-swap{animation:rw-fade .8s var(--ease)}
 @keyframes rw-fade{from{opacity:0;transform:translateY(6px)}}
 .rw__look-panel{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
-.rw__scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 32px 20px;scrollbar-width:thin}
+.rw__scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:44px 32px 20px;scrollbar-width:thin}
 .rw__work-name{margin:0 0 4px;font-size:28px;font-weight:500;letter-spacing:-.025em;line-height:1.1}
 .rw__work-year{margin:0 0 24px;font-size:12px;color:var(--muted)}
 .rw__meta{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px 14px;margin:0 0 20px;font-size:12px;line-height:1.5}
 .rw__meta dt{color:var(--muted)}.rw__meta dd{margin:0}
+.rw__extra{border-top:1px solid var(--hline);padding:14px 0 16px}.rw__extra:last-of-type{margin-bottom:12px}
+.rw__extra-title{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:0;color:var(--muted)}
+.rw__extra-text{margin:0;font-size:13px;line-height:1.65;color:color-mix(in srgb,var(--ink) 88%,transparent)}
 .rw__desc{font-size:13px;line-height:1.65;margin:0 0 28px;color:color-mix(in srgb,var(--ink) 88%,transparent)}
 .rw__items-title{font-size:10px;letter-spacing:0;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
 .rw__items{list-style:none;padding:0;margin:0}
@@ -148,8 +151,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .rw__item-name{font-size:13px;font-weight:500;line-height:1.3}
 .rw__item-act{font-size:11px;color:var(--muted);margin-top:3px}
 .rw__empty{font-size:12px;color:var(--muted);line-height:1.6;padding:16px 0;border-top:1px solid var(--line)}
-.rw__look-panel.is-in .rw__work-name,.rw__look-panel.is-in .rw__work-year,.rw__look-panel.is-in .rw__meta,.rw__look-panel.is-in .rw__desc{animation:rw-item-in 1.1s var(--ease) backwards}
-.rw__look-panel.is-in .rw__work-year{animation-delay:.06s}.rw__look-panel.is-in .rw__meta{animation-delay:.12s}.rw__look-panel.is-in .rw__desc{animation-delay:.18s}
+.rw__look-panel.is-in .rw__work-name,.rw__look-panel.is-in .rw__work-year,.rw__look-panel.is-in .rw__meta,.rw__look-panel.is-in .rw__desc,.rw__look-panel.is-in .rw__extra{animation:rw-item-in 1.1s var(--ease) backwards}
+.rw__look-panel.is-in .rw__work-year{animation-delay:.06s}.rw__look-panel.is-in .rw__meta{animation-delay:.12s}.rw__look-panel.is-in .rw__desc{animation-delay:.18s}.rw__look-panel.is-in .rw__extra{animation-delay:.24s}
 .rw__look-panel.is-in .rw__item{animation:rw-item-in 1.1s var(--ease) backwards;animation-delay:calc(var(--i)*85ms + 240ms)}
 @keyframes rw-item-in{from{opacity:0;transform:translateY(26px);filter:blur(8px)}}
 .rw__bundle{padding:20px 32px 30px;display:flex;flex-direction:column;gap:16px;border-top:1px solid var(--line);background:var(--panel)}
@@ -193,7 +196,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .rw__lb-top{position:absolute;top:0;left:0;right:0;z-index:2;pointer-events:none;background:linear-gradient(to bottom,var(--bg) 0%,var(--bg) 38%,color-mix(in srgb,var(--bg) 85%,transparent) 62%,transparent 100%);display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:32px 32px 64px 56px;opacity:0;transform:translateY(-10px);transition:opacity .3s,transform .3s}
 .rw--zoom .rw__lb-top{opacity:1;transform:none;transition:opacity .8s .35s,transform 1s var(--ease) .35s}
 .rw__lb-cap{margin:0;display:flex;flex-direction:column;gap:6px}
-.rw__lb-kicker{font-size:10px;letter-spacing:0;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums}
+.rw__lb-kicker{font-size:11px;letter-spacing:0;color:var(--muted);font-variant-numeric:tabular-nums}
 .rw__lb-name{font-size:17px;line-height:1.1}
 .rw__lb-close{width:48px;height:48px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);background:color-mix(in srgb,#fff 55%,transparent);backdrop-filter:blur(8px);display:grid;place-items:center;cursor:pointer;transition:transform .6s var(--ease),border-color .6s}
 .rw__lb-close:hover{transform:rotate(90deg);border-color:var(--ink)}
@@ -252,7 +255,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
  .rw__head{flex-direction:column;align-items:stretch;padding:30px 20px 0}.rw__title{font-size:min(26px,7.4vw)}
  .rw__controls{padding:6px 12px 18px;gap:8px}.rw__tick[aria-current=true]{flex-basis:96px}.rw__tick-name{display:none!important}.rw__tick:not([aria-current=true]) .rw__tick-label{visibility:hidden}
  .rw__panel{border-left:0;border-top:1px solid var(--line);display:none}.rw--zoom .rw__panel{display:block}.rw__panel-inner{position:static}
- .rw__panel-head{padding:28px 20px 12px}.rw__scroll{padding:6px 20px 20px;overflow:visible}.rw__bundle{padding:16px 20px calc(20px + env(safe-area-inset-bottom))}
+ .rw__scroll{padding:28px 20px 20px;overflow:visible}.rw__bundle{padding:16px 20px calc(20px + env(safe-area-inset-bottom))}
  .rw__grid{position:relative}
  .rw__sheet-btn{position:sticky;top:0;z-index:2;display:none;width:100%;height:56px;align-items:center;justify-content:space-between;padding:0 20px;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:var(--panel);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;letter-spacing:0;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
  .rw__sheet-hint{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted)}
@@ -314,7 +317,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
     <aside class="rw__panel" id="about">
       <button class="rw__sheet-btn" id="sheetBtn" type="button" aria-expanded="false" aria-controls="about"><span class="rw__sheet-title">작품 설명</span><span class="rw__sheet-hint"><span class="rw__sheet-open">위로 끌어 올리기</span><span class="rw__sheet-close">아래로 끌어 내리기</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></span></button>
       <div class="rw__panel-inner">
-        <div class="rw__panel-head"><h2 class="rw__panel-title">이 작품</h2><span class="rw__label" id="count">01 / 08</span></div>
+        <span id="count" hidden></span>
         <div id="panels" style="display:flex;flex-direction:column;flex:1 1 auto;min-height:0"></div>
       </div>
     </aside>
@@ -335,28 +338,28 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
    DATA — 작품 목록 (SK 4만 모델 완성, 나머지는 자리표시)
    ========================================================= */
 const WORKS=[
- {name:'SK 4',full:'Phonosuper SK 4',year:'1956',maker:'Braun',design:'Hans Gugelot, Dieter Rams',size:'580 × 240 × 290 mm',mat:'도장 금속, 나무, 플라스틱',alias:'백설공주의 관',ready:true,model:'sk4',
+ {name:'SK 4',stress:'하루 종일 시끄러웠던 날. 덮개를 열고 톤암을 판 위에 내리는 느린 의식으로 마음을 가라앉혀요.',sound:'바늘이 판에 닿는 툭 소리와 레코드의 잔잔한 지직거림. 회전속도를 바꾸면 노래가 느려지거나 빨라져요.',full:'Phonosuper SK 4',year:'1956',maker:'Braun',design:'Hans Gugelot, Dieter Rams',size:'580 × 240 × 290 mm',mat:'도장 금속, 나무, 플라스틱',alias:'백설공주의 관',ready:true,model:'sk4',
   desc:'라디오와 레코드플레이어를 하나로 합친 기기. 당시엔 불투명한 덮개가 보통이었지만, 강철 덮개가 소리에 나쁜 영향을 준다는 걸 확인하고 투명 아크릴 덮개를 썼다. 덮개 너머로 조작부가 그대로 보인다.',
   parts:[['투명 덮개','위로 끌어 열기 | 아래로 끌어 닫기'],['톤암','끝을 잡아 LP 위에 놓으면 재생 | 밖으로 빼면 정지'],['회전속도 16, 33, 45, 78, 0','레버를 위아래로 끌기'],['Höhen, Tiefen, Lautstärke','고음, 저음, 음량 | 좌우로 끌어 돌리기'],['Aus, Phono, MW, UKW','버튼을 눌러 선택'],['Sender','선국 노브, 좌우로 끌어 돌리기']]},
- {name:'T 3',full:'Pocket radio T 3',year:'1958',maker:'Braun',design:'Dieter Rams, HfG Ulm',size:'150 × 83 × 41 mm',mat:'멜라민 수지',ready:true,model:'t3',
+ {name:'T 3',stress:'머릿속이 잡음으로 가득할 때. 다이얼을 천천히 돌려 잡음 속에서 노래 하나를 찾아내요.',sound:'주파수 사이의 쏴아 하는 잡음, 그리고 방송이 잡히는 순간 또렷해지는 노래.',full:'Pocket radio T 3',year:'1958',maker:'Braun',design:'Dieter Rams, HfG Ulm',size:'150 × 83 × 41 mm',mat:'멜라민 수지',ready:true,model:'t3',
   desc:'주머니에 들어가는 트랜지스터 라디오. 앞면에는 11 × 11개의 스피커 구멍과 둥근 선국 다이얼만 있다. 훗날 애플 아이팟 디자인에 영감을 준 것으로 알려져 있다.',
   parts:[['선국 다이얼','원을 그리듯 끌어 돌리기 — 방송이 잡히면 잡음이 걷혀요'],['음량 휠','왼쪽 옆면, 위아래로 굴리기'],['MW 스위치','뒷면, 좌우로 밀어 켜고 끄기'],['동전 나사','뒷면 가운데, 원을 그리듯 돌리기']]},
- {name:'TP 1',full:'Radio-phono combination TP 1',year:'1959',maker:'Braun',design:'Dieter Rams',size:'235 × 155 × 53 mm',mat:'알루미늄, 멜라민, 가죽',ready:true,model:'tp1',
+ {name:'TP 1',stress:'집중이 안 될 때. 판을 끼우고 레버를 밀어 올리는 손맛으로 정신을 한곳에 모아요.',sound:'레코드가 자리에 딸깍 끼워지는 소리와 레버를 올리면 흘러나오는 작은 음악.',full:'Radio-phono combination TP 1',year:'1959',maker:'Braun',design:'Dieter Rams',size:'235 × 155 × 53 mm',mat:'알루미늄, 멜라민, 가죽',ready:true,model:'tp1',
   desc:'포켓 라디오 T 4와 휴대용 레코드플레이어 P 1을 알루미늄 슬립케이스로 묶은 조합. 7인치 45rpm 싱글을 바깥 면의 허브에 끼우고, 케이스 안에 숨은 바늘이 레코드 아래에서 올라와 재생한다.',
   parts:[['7인치 싱글','옆에 놓인 레코드를 끌어서 허브에 끼우기'],['바늘 레버','위로 밀면 재생 — 곡이 흐르는 동안 레버가 천천히 내려와요'],['선국 휠','오른쪽 위, 위아래로 굴려 방송 찾기'],['음량, 음색 노브','왼쪽 옆면 — 음량을 끝까지 내리면 꺼짐']]},
- {name:'AB 20',full:'Travel alarm clock AB 20 tb',year:'1975',maker:'Braun',design:'Dieter Rams, Dietrich Lubs',size:'약 106 × 80 × 56 mm',mat:'플라스틱, 유리',ready:true,model:'ab20',
+ {name:'AB 20',stress:'시간에 쫓기는 날. 똑딱이는 초침을 들으며 알람을 맞췄다 껐다 해 봐요.',sound:'또박또박한 초침 소리, 덮개가 닫히는 탁 소리, 윗면을 눌러야 멈추는 알람.',full:'Travel alarm clock AB 20 tb',year:'1975',maker:'Braun',design:'Dieter Rams, Dietrich Lubs',size:'약 106 × 80 × 56 mm',mat:'플라스틱, 유리',ready:true,model:'ab20',
   desc:'검은 무광 본체의 탁상 겸 여행용 알람시계. 앞 덮개를 열면 세계시각 지도가 인쇄된 받침이 된다. 시침과 분침은 흰색, 초침은 노랑, 알람 바늘은 초록. 지금 시각으로 움직인다.',
   parts:[['앞 덮개','아래로 끌어 열기 | 위로 끌어 닫기'],['알람 휠','위아래로 굴려 초록 알람 바늘 맞추기'],['시각 휠','위아래로 굴려 시각 맞추기'],['알람 버튼, 윗면','뒷면 버튼을 눌러 알람 켜기 | 울릴 때 윗면을 눌러 멈추기']]},
- {name:'TG 60',full:'Tape recorder TG 60',year:'1965',maker:'Braun',design:'Dieter Rams',size:'420 × 275 × 165 mm',mat:'알루미늄, 플라스틱, 아크릴 덮개',ready:true,model:'tg60',
+ {name:'TG 60',stress:'할 말을 삼킨 날. 재생 버튼을 누르고 릴이 돌아가는 걸 멍하니 바라봐요.',sound:'버튼이 철컥 걸리는 기계음, 롤러가 붙는 소리, 릴을 돌리는 모터의 웅웅거림.',full:'Tape recorder TG 60',year:'1965',maker:'Braun',design:'Dieter Rams',size:'420 × 275 × 165 mm',mat:'알루미늄, 플라스틱, 아크릴 덮개',ready:true,model:'tg60',
   desc:'릴 테이프 녹음기. 전원을 켜고 재생하면 딸깍 소리와 함께 자석이 고무 롤러 레버를 헤드 쪽으로 당기고, 릴이 돌기 시작한다.',
   parts:[['아크릴 덮개','위로 끌어 열기 | 아래로 끌어 닫기'],['전원 로커','좌우로 끌어 켜고 끄기'],['키 4 + 2','눌러서 작동 — 되감기, 녹음, 정지, 일시정지, 재생, 빨리감기'],['릴','돌려서 테이프 감기'],['고무 롤러 레버','헤드 쪽으로 끌면 붙어서 고정, 앞으로 끌면 떨어져요 | 재생하면 자동으로 붙어요'],['음량 노브','좌우로 끌어 돌리기']]},
- {name:'T 2',full:'Cylindric T 2',year:'1968',maker:'Braun',design:'Dieter Rams',mat:'크롬 도금 금속, 플라스틱',ready:true,model:'t2',
+ {name:'T 2',stress:'화가 치밀어 오를 때. 버튼을 눌러 작은 불꽃을 켰다 끄며 열을 식혀요.',sound:'점화되는 칙 소리와 불꽃이 타오르는 은은한 쉬익 소리.',full:'Cylindric T 2',year:'1968',maker:'Braun',design:'Dieter Rams',mat:'크롬 도금 금속, 플라스틱',ready:true,model:'t2',
   desc:'원통 하나에 버튼과 버너만 남긴 탁상 라이터. 세로 홈이 촘촘한 몸통 옆의 검은 버튼을 누르면 윗면 버너에 불이 붙는다.',
   parts:[['점화 버튼','클릭하면 불꽃 | 다시 클릭하면 꺼짐'],['버너','불꽃이 피어오르는 곳']]},
- {name:'SK 2',full:'Kleinsuper SK 2',year:'1955',maker:'Braun',design:'Artur Braun, Fritz Eichler',size:'235 × 152 × 145 mm',mat:'베이클라이트, 강판',ready:true,model:'sk2',
+ {name:'SK 2',stress:'옛날 생각에 잠기고 싶을 때. 분홍빛 링을 돌리며 오래된 라디오 주파수를 헤매요.',sound:'MW의 지글거리는 잡음과 UKW로 바꾸면 맑아지는 소리. 전원을 켜면 다이얼 램프에 불이 들어와요.',full:'Kleinsuper SK 2',year:'1955',maker:'Braun',design:'Artur Braun, Fritz Eichler',size:'235 × 152 × 145 mm',mat:'베이클라이트, 강판',ready:true,model:'sk2',
   desc:'Braun이 1955년 새 디자인을 처음 선보인 소형 라디오. 둥근 베이클라이트 몸통 앞면을 구멍 뚫린 강판 한 장으로 덮고, 큼직한 원형 다이얼과 노브 두 개만 남겼다. 디터 람스가 아니라 아르투어 브라운과 프리츠 아이힐러의 디자인이지만, 이듬해 SK 4로 이어지는 출발점이다.',
   parts:[['선국 링','분홍빛 링을 좌우로 끌어 돌려 방송 찾기'],['음량 노브','왼쪽 — 돌려서 음량 | 끝까지 내리면 꺼짐'],['밴드 노브','오른쪽 — 돌려서 MW, UKW 전환'],['Ton 노브','뒷면 — 돌려서 음색 조절']]},
- {name:'ET 66',full:'Calculator ET 66',year:'1987',maker:'Braun',design:'Dietrich Lubs, Dieter Rams',size:'약 140 × 80 mm',mat:'플라스틱',ready:true,model:'et66',
+ {name:'ET 66',stress:'숫자에 시달린 날. 아무 계산이나 두드리며 딸깍 소리로 머리를 비워요.',sound:'작고 단단한 키가 눌리는 딸깍 소리. 계산 결과는 액정에 진짜로 떠요.',full:'Calculator ET 66',year:'1987',maker:'Braun',design:'Dietrich Lubs, Dieter Rams',size:'약 140 × 80 mm',mat:'플라스틱',ready:true,model:'et66',
   desc:'포켓 계산기. 검은 본체에 볼록한 원형 키가 5 × 5로 줄지어 있고, 숫자는 검정, 기능 키는 갈색, 메모리 줄은 짙은 녹색, = 키 하나만 노랑이다. 아래쪽을 감싸는 슬리브 케이스에 꽂아 쓴다.',
   parts:[['액정, 본체','위아래로 끌어 케이스에서 꺼내고 넣기'],['전원 버튼','초록은 켜기, 빨강은 끄기 — 눌러서'],['키 25개','눌러서 실제로 계산 — 메모리, 퍼센트, 제곱근 포함']]}
 ];
@@ -384,6 +387,7 @@ panelsEl.innerHTML=WORKS.map((w,i)=>`<div class="rw__look-panel${i===0?' is-in':
   <h3 class="rw__work-name">${esc(w.full)}</h3><p class="rw__work-year">${esc(w.maker)} | ${esc(w.year)}</p>
   <dl class="rw__meta">${w.design?`<dt>디자인</dt><dd>${esc(w.design)}</dd>`:`<dt>디자인</dt><dd>Dieter Rams</dd>`}${w.size?`<dt>크기</dt><dd>${esc(w.size)}</dd>`:''}${w.mat?`<dt>재질</dt><dd>${esc(w.mat)}</dd>`:''}${w.alias?`<dt>별칭</dt><dd>${esc(w.alias)}</dd>`:''}</dl>
   <p class="rw__desc">${esc(w.desc)}</p>
+  ${w.stress?`<div class="rw__extra"><p class="rw__extra-title">이럴 때 만지세요</p><p class="rw__extra-text">${esc(w.stress)}</p></div>`:''}${w.sound?`<div class="rw__extra"><p class="rw__extra-title">소리 포인트</p><p class="rw__extra-text">${esc(w.sound)}</p></div>`:''}
  </div>
  <div class="rw__bundle">
   <div class="rw__bundle-row"><span><span class="rw__bundle-title">${w.ready?'직접 만져보기':'모델링 준비 중'}</span><span class="rw__bundle-note">${w.ready?'소리를 켜고 열어보세요':'곧 추가될 예정이에요'}</span></span></div>
