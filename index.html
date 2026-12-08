@@ -390,7 +390,6 @@ panelsEl.innerHTML=WORKS.map((w,i)=>`<div class="rw__look-panel${i===0?' is-in':
   ${w.stress?`<div class="rw__extra"><p class="rw__extra-title">이럴 때 만지세요</p><p class="rw__extra-text">${esc(w.stress)}</p></div>`:''}${w.sound?`<div class="rw__extra"><p class="rw__extra-title">소리 포인트</p><p class="rw__extra-text">${esc(w.sound)}</p></div>`:''}
  </div>
  <div class="rw__bundle">
-  <div class="rw__bundle-row"><span><span class="rw__bundle-title">${w.ready?'직접 만져보기':'모델링 준비 중'}</span><span class="rw__bundle-note">${w.ready?'소리를 켜고 열어보세요':'곧 추가될 예정이에요'}</span></span></div>
   <button class="rw__cta" data-rw-open ${w.ready?'':'disabled'}><span>${w.ready?esc(w.name)+' 열어보기':'준비 중'}</span>${w.ready?'<svg width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 7h24M19 1l6 6-6 6"/></svg>':''}</button>
  </div></div>`).join('');
 const bodies=[...actors.children].map(el=>({el,fig:el.querySelector('.rw__figure'),hit:el.querySelector('.rw__hit'),w:0,blur:-1}));
