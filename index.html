@@ -26,6 +26,10 @@ html{background:var(--bg);transition:background .9s var(--ease)}
 .sky i{position:absolute;inset:-20%;transition:opacity 1.2s var(--ease)}
 .sky .day{background:radial-gradient(38% 42% at 82% 6%,rgb(255 232 196/.55),transparent 70%),radial-gradient(60% 50% at 8% 108%,rgb(236 238 240/.7),transparent 70%)}
 .sky .night{opacity:0;background:radial-gradient(26% 30% at 82% 4%,rgb(150 176 236/.20),transparent 70%),radial-gradient(70% 55% at 18% 112%,rgb(36 56 110/.28),transparent 70%)}
+.sky .morning{opacity:0;background:radial-gradient(46% 50% at 16% 4%,rgb(198 222 255/.75),transparent 70%),radial-gradient(60% 50% at 92% 108%,rgb(224 238 246/.8),transparent 70%),linear-gradient(180deg,rgb(240 247 255/.55),transparent 60%)}
+.sky .dusk{opacity:0;background:radial-gradient(46% 50% at 84% 6%,rgb(255 190 140/.55),transparent 70%),radial-gradient(70% 55% at 12% 110%,rgb(255 212 196/.5),transparent 70%),linear-gradient(180deg,rgb(255 246 238/.6),transparent 60%)}
+:root[data-time=morning]:not([data-theme=dark]) .sky .day,:root[data-time=dusk]:not([data-theme=dark]) .sky .day{opacity:0}
+:root[data-time=morning]:not([data-theme=dark]) .sky .morning{opacity:1}:root[data-time=dusk]:not([data-theme=dark]) .sky .dusk{opacity:1}
 .sky .stars{inset:0;width:2px;height:2px;border-radius:50%;opacity:0;transition:opacity 1.6s var(--ease)}
 :root[data-theme=dark] .sky .day{opacity:0}:root[data-theme=dark] .sky .night{opacity:1}
 :root[data-theme=dark] .sky .stars{opacity:1;animation:twinkle 6s ease-in-out infinite alternate}
@@ -265,7 +269,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 </style>
 </head>
 <body>
-<div class="sky" aria-hidden="true"><i class="day"></i><i class="night"></i><i class="stars a" id="starsA"></i><i class="stars b" id="starsB"></i></div>
+<div class="sky" aria-hidden="true"><i class="morning"></i><i class="day"></i><i class="dusk"></i><i class="night"></i><i class="stars a" id="starsA"></i><i class="stars b" id="starsB"></i></div>
 <header class="site-header">
   <a href="#" class="brand" aria-label="Rams Touch Archive"><b>Rams</b><span>Touch Archive</span></a>
   <div class="hbtns">
@@ -1655,6 +1659,10 @@ const SK=(()=>{
   requestAnimationFrame(frame);}
  return{
   el,
+  /* 현재 제품이 화면에서 차지하는 영역(클라이언트 좌표) */
+  prodRect(){const b=contentBox();if(b.isEmpty())return null;camera.updateMatrixWorld();const r=renderer.domElement.getBoundingClientRect();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+   for(let i=0;i<8;i++){_pv.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).project(camera);x0=Math.min(x0,_pv.x);x1=Math.max(x1,_pv.x);y0=Math.min(y0,_pv.y);y1=Math.max(y1,_pv.y);}
+   return{l:r.left+(x0+1)/2*r.width,r:r.left+(x1+1)/2*r.width,t:r.top+(1-y1)/2*r.height,b:r.top+(1-y0)/2*r.height}},
   layout(cw,ch,bx,by,bw,bh){tw=th=0;renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(cw,ch,false);camera.aspect=bw/bh;camera.setViewOffset(bw,bh,-bx,-by,cw,ch);camera.updateProjectionMatrix()},
   start(id,tip,cb,partCb,hoverCb,emptyCb){use(id);tipEl=tip;pinCb=cb;onPart=partCb;onHover=hoverCb;onEmpty=emptyCb;camTo=null;settled=false;const p=M_.preset.thumb,f=FIT[id]||{s:new THREE.Vector3(),z:1};camera.zoom=f.z;camera.updateProjectionMatrix();camera.position.copy(p.p).add(f.s);controls.target.copy(p.t).add(f.s);controls.update();if(!running){running=true;last=0;requestAnimationFrame(frame);}},
   stop(){running=false;pinCb=null;tipEl=null;onHover=null;onEmpty=null;M_.stop();},
@@ -1678,8 +1686,14 @@ const angles={},spinDir={sk4:-1,t2:1,tg60:-1,t3:1,et66:-1,tp1:1,ab20:-1,sk2:1};l
 const themeBtn=$('#theme'),metaTheme=document.querySelector('meta[name=theme-color]');
 function setTheme(t,silent){document.documentElement.dataset.theme=t;const d=t==='dark';themeBtn.setAttribute('aria-pressed',String(d));themeBtn.setAttribute('aria-label',d?'라이트 모드로 전환':'다크 모드로 전환');
  if(metaTheme)metaTheme.content=d?'#0B0D12':'#ffffff';if(SK)SK.setTheme(d);try{localStorage.setItem('rta-theme',t)}catch(e){}if(!silent)toast(d?'밤 — 다크 모드':'낮 — 라이트 모드');}
-themeBtn.onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-{let t='light';try{t=localStorage.getItem('rta-theme')||'light'}catch(e){}setTheme(t,true);}
+/* 시간대: 오전 5–11시, 낮 11–16시, 노을 16–19시, 밤 19–5시. 밤에는 다크, 나머지는 라이트 + 시간대 하늘색.
+   헤더 버튼으로 바꾼 테마는 같은 시간대 동안 유지되고, 시간대가 바뀌면 다시 자동으로 따라감 */
+const period=()=>{const h=new Date().getHours();return h>=5&&h<11?'morning':h>=11&&h<16?'day':h>=16&&h<19?'dusk':'night'};
+function applyTime(force){const pd=period();document.documentElement.dataset.time=pd;let man=null;try{man=JSON.parse(localStorage.getItem('rta-theme-manual')||'null')}catch(e){}
+ if(force||!man||man.p!==pd)setTheme(pd==='night'?'dark':'light',true);else setTheme(man.t,true);}
+themeBtn.onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';setTheme(t);try{localStorage.setItem('rta-theme-manual',JSON.stringify({t,p:period()}))}catch(e){}};
+window.RW_SK=SK;
+applyTime();{let last=period();setInterval(()=>{const p=period();if(p!==last){last=p;applyTime(true)}},60000);}
 /* stars */
 {const mk=n=>Array.from({length:n},()=>`${(Math.random()*100).toFixed(2)}vw ${(Math.random()*100).toFixed(2)}vh 0 ${Math.random()<.15?'.6px':'0'} rgb(225 232 255/${(.25+Math.random()*.6).toFixed(2)})`).join(',');
  $('#starsA').style.boxShadow=mk(70);$('#starsB').style.boxShadow=mk(50);}
@@ -1806,7 +1820,7 @@ function openLB(){const w=WORKS[index];if(zoomed)return;if(!w.ready){toast('이 
  lbStage.appendChild(lbModel);
  const cvs=lbCanvas=document.createElement('div');cvs.className='rw__lb-canvas';cvs.append(SK.el,pins,tip);lb.insertBefore(cvs,lb.querySelector('.rw__lb-top'));
  layoutLB();
- $('#lbKicker').textContent=`Work ${pad2(index)} | ${w.year}`;$('#lbName').textContent=w.full;
+ $('#lbKicker').textContent=`${w.maker} | ${w.year}`;$('#lbName').textContent=w.full;
  lb.setAttribute('aria-hidden','false');
  const pn=panelsEl.children[index];pn.classList.remove('is-in');void pn.offsetWidth;pn.classList.add('is-in');
  const a=frontBody().fig.getBoundingClientRect(),b=lbModel.getBoundingClientRect();
@@ -1869,10 +1883,16 @@ kick();
   busy=true;const dark=document.documentElement.dataset.theme==='dark';
   if(PICS.length){lastPic=pick(PICS.length,lastPic);host.innerHTML=`<img src="${PICS[lastPic]}" alt="">`;host.classList.add('is-pic');host.style.setProperty('--ga',dark?.26:.4);}
   else{host.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="104" r="84" fill="none" stroke="currentColor" stroke-width="3"/>${FACES[Math.random()*FACES.length|0]()}</svg>`;host.classList.remove('is-pic');host.style.setProperty('--ga',dark?.16:.12);}
-  /* 사진은 제품 영역 바닥에 붙여서 아래에서 슬쩍 올라오게 — 회전, 세로 흔들림 없음 */
-  const pic=PICS.length>0,x=(Math.random()*2-1)*(pic?4:6),y=pic?0:(Math.random()*2-1)*3,r=pic?0:(Math.random()*2-1)*4,sc=pic?.94+Math.random()*.06:.95+Math.random()*.1;
-  host.style.setProperty('--g0',`translate(${x}%,${y+4}%) rotate(${r}deg) scale(${sc*.98})`);
-  host.style.setProperty('--g1',`translate(${x}%,${y}%) rotate(${r}deg) scale(${sc})`);
+  /* 사진은 제품 영역 바닥에 붙이고, 제품이 덜 가리는 쪽(왼쪽 또는 오른쪽 빈 배경)으로 옮김 — 크기는 그대로 */
+  const pic=PICS.length>0;let tx=0;
+  if(pic){host.style.transform='none';const H=host.getBoundingClientRect(),im=host.querySelector('img'),ih=H.height*.88,iw=im&&im.naturalHeight?ih*im.naturalWidth/im.naturalHeight:ih*.8;
+   const P=window.RW_SK&&RW_SK.prodRect?RW_SK.prodRect():null;
+   if(P){const freeL=P.l-H.left,freeR=H.right-P.r,left=freeL>=freeR,free=left?freeL:freeR;
+    const cx=free>=iw?(left?H.left+freeL/2:P.r+freeR/2):(left?H.left+iw/2:H.right-iw/2);tx=cx-(H.left+H.width/2);}
+   host.style.transform='';}
+  const x=pic?0:(Math.random()*2-1)*6,y=pic?0:(Math.random()*2-1)*3,r=pic?0:(Math.random()*2-1)*4,sc=pic?1:.95+Math.random()*.1;
+  host.style.setProperty('--g0',`translate(calc(${x}% + ${tx}px),${y+4}%) rotate(${r}deg) scale(${sc*.98})`);
+  host.style.setProperty('--g1',`translate(calc(${x}% + ${tx}px),${y}%) rotate(${r}deg) scale(${sc})`);
   host.classList.remove('is-on');void host.offsetWidth;host.classList.add('is-on');
   lastLine=pick(LINES.length,lastLine);say(LINES[lastLine]);
   setTimeout(()=>{host.classList.remove('is-on');busy=false;cool=performance.now()+6000;clicks=[];rough=0},3700);
