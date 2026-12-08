@@ -250,14 +250,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
  .rw__panel{border-left:0;border-top:1px solid var(--line);display:none}.rw--zoom .rw__panel{display:block}.rw__panel-inner{position:static}
  .rw__panel-head{padding:28px 20px 12px}.rw__scroll{padding:6px 20px 20px;overflow:visible}.rw__bundle{padding:16px 20px calc(20px + env(safe-area-inset-bottom))}
  .rw__grid{position:relative}
- .rw__sheet-btn{position:absolute;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;gap:8px;height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:600 13px/1 inherit;font-family:inherit;letter-spacing:-.01em;box-shadow:0 8px 24px rgba(0,0,0,.08);cursor:pointer}
- .rw__sheet-btn svg{transition:transform .4s var(--ease)}
+ .rw__sheet-btn{position:sticky;top:0;z-index:2;display:none;width:100%;height:56px;align-items:center;justify-content:space-between;padding:0 20px;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:var(--panel);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;letter-spacing:0;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+ .rw__sheet-hint{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted)}
+ .rw__sheet-hint svg{transition:transform .4s var(--ease)}
  .rw__sheet-close{display:none}
- .rw--zoom .rw__sheet-btn{display:inline-flex}
- .rw--sheet .rw__sheet-open{display:none}.rw--sheet .rw__sheet-close{display:inline}.rw--sheet .rw__sheet-btn svg{transform:rotate(180deg)}
- .rw--zoom .rw__panel{position:absolute;top:0;left:0;right:0;height:calc(100svh - 68px);min-height:520px;z-index:50;border-top:0;overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateY(100%);visibility:hidden;transition:transform .55s var(--ease),visibility 0s linear .55s}
- .rw--zoom.rw--sheet .rw__panel{transform:none;visibility:visible;transition:transform .55s var(--ease)}
- .rw--zoom .rw__bundle{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .rw--zoom .rw__sheet-btn{display:flex}
+ .rw--sheet .rw__sheet-open{display:none}.rw--sheet .rw__sheet-close{display:inline}.rw--sheet .rw__sheet-hint svg{transform:rotate(180deg)}
+ .rw--zoom .rw__panel{position:absolute;top:0;left:0;right:0;height:calc(100svh - 68px);min-height:520px;z-index:50;border-top:0;overflow-y:hidden;-webkit-overflow-scrolling:touch;transform:translateY(calc(100% - 56px));transition:transform .55s var(--ease)}
+ .rw--zoom.rw--sheet .rw__panel{transform:none;overflow-y:auto}
+ .rw--zoom .rw__panel.is-dragging{transition:none}
  .rw__lb-stage{inset:96px 12px 72px}.rw__lb-top{padding:20px 16px 0 20px}.rw__lb-foot{left:16px;right:16px}.rw__lb-hint{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -298,7 +299,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
         <div class="rw__ticks" id="ticks"></div>
         <button class="rw__icon rw__auto" data-rw-auto aria-pressed="false" aria-label="자동재생"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 4.5h3.5v15H6.5zM14 4.5h3.5v15H14z"/></svg></button>
       </div>
-      <button class="rw__sheet-btn" id="sheetBtn" type="button" aria-expanded="false" aria-controls="about"><span class="rw__sheet-open">작품 설명</span><span class="rw__sheet-close">닫기</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
       <div class="rw__lb" id="lb" role="region" aria-label="작품 자세히 보기" aria-hidden="true">
         <div class="rw__glare" id="glare" aria-hidden="true"></div>
         <div class="rw__lb-stage" id="lbStage"></div>
@@ -308,6 +308,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
       </div>
     </div>
     <aside class="rw__panel" id="about">
+      <button class="rw__sheet-btn" id="sheetBtn" type="button" aria-expanded="false" aria-controls="about"><span class="rw__sheet-title">작품 설명</span><span class="rw__sheet-hint"><span class="rw__sheet-open">위로 끌어 올리기</span><span class="rw__sheet-close">아래로 끌어 내리기</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></span></button>
       <div class="rw__panel-inner">
         <div class="rw__panel-head"><h2 class="rw__panel-title">이 작품</h2><span class="rw__label" id="count">01 / 08</span></div>
         <div id="panels" style="display:flex;flex-direction:column;flex:1 1 auto;min-height:0"></div>
@@ -347,7 +348,7 @@ const WORKS=[
   parts:[['아크릴 덮개','위로 끌어 열기 | 아래로 끌어 닫기'],['전원 로커','좌우로 끌어 켜고 끄기'],['키 4 + 2','눌러서 작동 — 되감기, 녹음, 정지, 일시정지, 재생, 빨리감기'],['릴','돌려서 테이프 감기'],['고무 롤러 레버','헤드 쪽으로 끌면 붙어서 고정, 앞으로 끌면 떨어져요 | 재생하면 자동으로 붙어요'],['음량 노브','좌우로 끌어 돌리기']]},
  {name:'T 2',full:'Cylindric T 2',year:'1968',maker:'Braun',design:'Dieter Rams',mat:'크롬 도금 금속, 플라스틱',ready:true,model:'t2',
   desc:'원통 하나에 버튼과 버너만 남긴 탁상 라이터. 세로 홈이 촘촘한 몸통 옆의 검은 버튼을 누르면 윗면 버너에 불이 붙는다.',
-  parts:[['점화 버튼','몸통 쪽으로 끌어 누르기 | 누르는 동안 불꽃'],['버너','불꽃이 피어오르는 곳']]},
+  parts:[['점화 버튼','클릭하면 불꽃 | 다시 클릭하면 꺼짐'],['버너','불꽃이 피어오르는 곳']]},
  {name:'SK 2',full:'Kleinsuper SK 2',year:'1955',maker:'Braun',design:'Artur Braun, Fritz Eichler',size:'235 × 152 × 145 mm',mat:'베이클라이트, 강판',ready:true,model:'sk2',
   desc:'Braun이 1955년 새 디자인을 처음 선보인 소형 라디오. 둥근 베이클라이트 몸통 앞면을 구멍 뚫린 강판 한 장으로 덮고, 큼직한 원형 다이얼과 노브 두 개만 남겼다. 디터 람스가 아니라 아르투어 브라운과 프리츠 아이힐러의 디자인이지만, 이듬해 SK 4로 이어지는 출발점이다.',
   parts:[['선국 링','분홍빛 링을 좌우로 끌어 돌려 방송 찾기'],['음량 노브','왼쪽 — 돌려서 음량 | 끝까지 내리면 꺼짐'],['밴드 노브','오른쪽 — 돌려서 MW, UKW 전환'],['Ton 노브','뒷면 — 돌려서 음색 조절']]},
@@ -662,10 +663,10 @@ const SK=(()=>{
   const BTN_A=Math.PI*.3,BW=2.0,BH=4.4,BY=5.5;
   const stad=(w,h,r)=>{const s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s};
   const mount=new THREE.Group();mount.rotation.y=BTN_A;mount.position.y=BY;g.add(mount);
-  const slot=new THREE.Mesh(new THREE.ExtrudeGeometry(stad(BW+.24,BH+.24,.95),{depth:.3,bevelEnabled:false,curveSegments:24}),new THREE.MeshBasicMaterial({color:'#0a0a0a'}));slot.position.z=R-.28;mount.add(slot);tag(slot,'btn','점화 버튼 — 몸통 쪽으로 끌어 누르기');
+  const slot=new THREE.Mesh(new THREE.ExtrudeGeometry(stad(BW+.24,BH+.24,.95),{depth:.3,bevelEnabled:false,curveSegments:24}),new THREE.MeshBasicMaterial({color:'#0a0a0a'}));slot.position.z=R-.28;mount.add(slot);tag(slot,'btn','점화 버튼 — 클릭해서 불 켜고 끄기');
   const btn=new THREE.Group();btn.position.z=R-.06;mount.add(btn);
   const cap=sh(new THREE.Mesh(new THREE.ExtrudeGeometry(stad(BW,BH,.85),{depth:.24,bevelEnabled:true,bevelThickness:.12,bevelSize:.1,bevelSegments:6,curveSegments:24}),blackGloss));cap.position.z=-.12;btn.add(cap);
-  tag(btn,'btn','점화 버튼 — 몸통 쪽으로 끌어 누르기');
+  tag(btn,'btn','점화 버튼 — 클릭해서 불 켜고 끄기');
   /* 불꽃 */
   const prof=(h,w)=>{const p=[];for(let i=0;i<=24;i++){const t=i/24;p.push(new THREE.Vector2(w*Math.sin(Math.PI*Math.pow(t,.62))*(1-t*.25),t*h));}return p};
   const flame=new THREE.Group();flame.position.set(bx,H+.12,bz);flame.visible=false;g.add(flame);
@@ -682,16 +683,11 @@ const SK=(()=>{
    preset:{thumb:{p:new THREE.Vector3(9.5,13.5,26),t:new THREE.Vector3(0,4.7,0)},persp:{p:new THREE.Vector3(8.5,12,23),t:new THREE.Vector3(0,4.9,0)}},
    part(u){return u.kind==='btn'?1:u.kind==='burner'?2:0},
    hoverable(){return true},
-   label(u){return u.label},
-   down(u,e){if(u.kind!=='btn')return null;
-    /* 버튼 바깥 방향을 화면 좌표로 투영 → 그 반대로 끄는 만큼 눌림 */
-    mount.localToWorld(cW.set(0,0,R));mount.localToWorld(nW.set(0,0,R+1.5));const a=cW.clone().project(camera),b=nW.clone().project(camera),r=renderer.domElement.getBoundingClientRect();
-    let nx=(b.x-a.x)*r.width/2,ny=-(b.y-a.y)*r.height/2;const len=Math.hypot(nx,ny);if(len<6){nx=0;ny=-1}else{nx/=len;ny/=len;}
-    return{kind:'press',x:e.clientX,y:e.clientY,nx,ny}},
-   move(d,e){if(d.kind!=='press')return;const dx=e.clientX-d.x,dy=e.clientY-d.y;press=Math.min(1,Math.max(0,-(dx*d.nx+dy*d.ny)/26));
-    if(press>=.82&&!lit){lit=true;SND.ignite();}
-    if(press<.5&&lit){lit=false;SND.douse();}},
-   end(d){if(d.kind!=='press')return;if(lit){lit=false;SND.douse();}if(press>.15)SND.btnUp();press=0;},
+   label(u){if(u.kind!=='btn')return u.label;return lit?'점화 버튼 | 불 켜짐 — 클릭해서 끄기':'점화 버튼 | 꺼짐 — 클릭해서 불 켜기'},
+   /* 클릭 한 번에 눌렸다 올라오며 불이 켜지고, 다시 클릭하면 꺼짐 */
+   down(u,e){if(u.kind!=='btn')return null;press=1;SND.btnDown();lit=!lit;if(lit)SND.ignite();else SND.douse();return{kind:'press'}},
+   move(){},
+   end(d){if(d&&d.kind==='press'){press=0;SND.btnUp();}},
    step(dt,running){btn.position.z=R-.06-press*.12;
     litK+=((lit?1:0)-litK)*ease(lit?14:9,dt);flame.visible=litK>.02;
     if(flame.visible){const tt=performance.now()/1000,f=1+Math.sin(tt*23)*.05+Math.sin(tt*37.3)*.04;flame.scale.set(litK*(1+Math.sin(tt*17)*.04),litK*f,litK*(1+Math.cos(tt*19)*.04));
@@ -1887,11 +1883,20 @@ kick();
  st.addEventListener('pointerup',()=>{last=null},{capture:true});
 })();
 
-/* ============ 모바일: 작품 설명 패널 펼치기 / 닫기 ============ */
+/* ============ 모바일: 작품 설명 — 하단의 가로 라인(긴 버튼)을 위로 끌어 올리면 열림 ============ */
 (()=>{
- const btn=document.getElementById('sheetBtn'),root=document.getElementById('rw');if(!btn||!root)return;
- const set=on=>{root.classList.toggle('rw--sheet',on);btn.setAttribute('aria-expanded',on);if(on){const p=document.getElementById('about');if(p)p.scrollTop=0}};
- btn.addEventListener('click',e=>{e.stopPropagation();set(!root.classList.contains('rw--sheet'))});
+ const btn=document.getElementById('sheetBtn'),root=document.getElementById('rw'),panel=document.getElementById('about');if(!btn||!root||!panel)return;
+ const mobile=()=>matchMedia('(max-width:749px)').matches;
+ const ctaText=on=>{panel.querySelectorAll('[data-rw-open] span').forEach(sp=>{if(on){sp.dataset.prev=sp.textContent;sp.textContent='제품으로 돌아가기'}else if(sp.dataset.prev){sp.textContent=root.classList.contains('rw--zoom')&&sp.dataset.prev.endsWith('열어보기')?'아카이브로 돌아가기':sp.dataset.prev;delete sp.dataset.prev}})};
+ const set=on=>{root.classList.toggle('rw--sheet',on);btn.setAttribute('aria-expanded',on);panel.style.transform='';if(on)panel.scrollTop=0;ctaText(on&&mobile())};
+ let d=null;
+ btn.addEventListener('pointerdown',e=>{if(!mobile())return;e.stopPropagation();const H=panel.offsetHeight-56,open=root.classList.contains('rw--sheet');d={y:e.clientY,H,base:open?0:H,t:open?0:H,moved:0,open};btn.setPointerCapture(e.pointerId);panel.classList.add('is-dragging')});
+ btn.addEventListener('pointermove',e=>{if(!d)return;const dy=e.clientY-d.y;d.moved=Math.max(d.moved,Math.abs(dy));d.t=Math.min(d.H,Math.max(0,d.base+dy));panel.style.transform=`translateY(${d.t}px)`});
+ const up=e=>{if(!d)return;panel.classList.remove('is-dragging');const tap=d.moved<6,open=tap?!d.open:(d.open?d.t<d.H*.25:d.t<d.H*.75);d=null;set(open)};
+ btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);
+ btn.addEventListener('click',e=>{e.stopPropagation();if(!mobile())set(!root.classList.contains('rw--sheet'))});
+ /* 설명이 열린 상태에서 하단 버튼은 아카이브가 아니라 제품 화면으로 돌아감 */
+ addEventListener('click',e=>{if(root.classList.contains('rw--sheet')&&mobile()&&e.target.closest&&e.target.closest('#about [data-rw-open]')){e.stopImmediatePropagation();e.preventDefault();set(false)}},true);
  new MutationObserver(()=>{if(!root.classList.contains('rw--zoom')&&root.classList.contains('rw--sheet'))set(false)}).observe(root,{attributes:true,attributeFilter:['class']});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('rw--sheet')){e.stopImmediatePropagation();set(false)}},true);
 })();
