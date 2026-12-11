@@ -1696,26 +1696,33 @@ const SK=(()=>{
  /* 불꽃: 제품 뒤(카메라 반대편)에서 터지는 불꽃놀이. 거칠수록 많이, 넓게 */
  const SP={n:900,i:0,last:0,alive:0,pts:null};
  SP.pos=new Float32Array(SP.n*3);SP.vel=new Float32Array(SP.n*3);SP.col=new Float32Array(SP.n*3);SP.base=new Float32Array(SP.n*3);SP.life=new Float32Array(SP.n);
- const SPC=['#ffd27a','#ffb347','#fff1cf','#ff7a4d','#ffe08a'].map(c=>new THREE.Color(c));
- function sparkInit(){const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.BufferAttribute(SP.pos,3));g2.setAttribute('color',new THREE.BufferAttribute(SP.col,3));
-  const dc=document.createElement('canvas');dc.width=dc.height=64;{const t=dc.getContext('2d'),gr=t.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');t.fillStyle=gr;t.fillRect(0,0,64,64);}
-  const m=new THREE.PointsMaterial({size:1,map:new THREE.CanvasTexture(dc),vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
+ SP.alpha=new Float32Array(SP.n);
+ /* 색: 밝은 테마에선 진한 호박색, 어두운 테마에선 밝은 금색. 알파로만 사라져서 흰 배경에도 검은 얼룩이 생기지 않는다 */
+ const SPC={light:['#e0821f','#d9662b','#c9a227','#ef9d3a'].map(c=>new THREE.Color(c)),dark:['#ffd27a','#ffb347','#fff1cf','#ff8a5c'].map(c=>new THREE.Color(c))};
+ function sparkInit(){const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.BufferAttribute(SP.pos,3));g2.setAttribute('color',new THREE.BufferAttribute(SP.col,3));g2.setAttribute('alpha',new THREE.BufferAttribute(SP.alpha,1));
+  const dc=document.createElement('canvas');dc.width=dc.height=64;{const t=dc.getContext('2d'),gr=t.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');t.fillStyle=gr;t.fillRect(0,0,64,64);}
+  const m=new THREE.ShaderMaterial({uniforms:{map:{value:new THREE.CanvasTexture(dc)},size:{value:1},scale:{value:400}},transparent:true,depthWrite:false,
+   vertexShader:'attribute float alpha;attribute vec3 color;varying float va;varying vec3 vc;uniform float size;uniform float scale;void main(){va=alpha;vc=color;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=size*scale/-mv.z;gl_Position=projectionMatrix*mv;}',
+   fragmentShader:'uniform sampler2D map;varying float va;varying vec3 vc;void main(){float a=texture2D(map,gl_PointCoord).a*va;if(a<.02)discard;gl_FragColor=vec4(vc,a);}'});
   SP.pts=new THREE.Points(g2,m);SP.pts.frustumCulled=false;SP.pts.renderOrder=-1;scene.add(SP.pts);}
- function sparkBurst(h){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(!SP.pts)sparkInit();
+ function sparkClear(){SP.life.fill(0);SP.alpha.fill(0);SP.alive=0;if(SP.pts){SP.pts.geometry.attributes.alpha.needsUpdate=true;}}
+ function sparkBurst(h){if(matchMedia('(prefers-reduced-motion: reduce)').matches||!document.querySelector('.rw--zoom'))return;if(!SP.pts)sparkInit();
   const bx=new THREE.Box3().setFromObject(M_.group),c=bx.getCenter(new THREE.Vector3()),sz=bx.getSize(new THREE.Vector3()).length(),k=sz/30;
+  SP.pts.material.uniforms.size.value=.9*k;SP.pts.material.uniforms.scale.value=renderer.domElement.height/2;
+  const pal=document.documentElement.dataset.theme==='dark'?SPC.dark:SPC.light;
   const back=c.clone().sub(camera.position).normalize(),up=new THREE.Vector3(0,1,0),side=new THREE.Vector3().crossVectors(back,up).normalize();
-  SP.pts.material.size=1.6*k;const shots=1+Math.floor(h*2.5);
-  for(let e=0;e<shots;e++){const o=c.clone().addScaledVector(back,sz*.45).addScaledVector(side,(Math.random()*2-1)*sz*.42).addScaledVector(up,sz*(.05+Math.random()*.32));
-   const m=Math.round(30+70*h),sp=(5+9*h)*k,col=SPC[Math.floor(Math.random()*SPC.length)];
-   for(let q=0;q<m;q++){const i=SP.i;SP.i=(SP.i+1)%SP.n;const u=Math.random()*2-1,t=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u),v=sp*(.55+Math.random()*.45);
-    SP.pos[i*3]=o.x;SP.pos[i*3+1]=o.y;SP.pos[i*3+2]=o.z;SP.vel[i*3]=r*Math.cos(t)*v;SP.vel[i*3+1]=u*v+sp*.25;SP.vel[i*3+2]=r*Math.sin(t)*v;
-    const cc=Math.random()<.25?SPC[2]:col;SP.base[i*3]=cc.r;SP.base[i*3+1]=cc.g;SP.base[i*3+2]=cc.b;SP.life[i]=.7+Math.random()*.6;}}
-  SP.alive=1.4;}
- function sparkStep(dt){if(!SP.pts||SP.alive<=0)return;SP.alive-=dt;const g=9*(M_?1:1),dr=Math.pow(.2,dt);
-  for(let i=0;i<SP.n;i++){if(SP.life[i]<=0){SP.col[i*3]=SP.col[i*3+1]=SP.col[i*3+2]=0;continue;}
-   SP.life[i]-=dt;SP.vel[i*3+1]-=g*dt*.6;for(let a=0;a<3;a++){SP.vel[i*3+a]*=dr;SP.pos[i*3+a]+=SP.vel[i*3+a]*dt;}
-   const L=Math.max(0,SP.life[i]),f=L*L*(1.4+Math.random()*.6);for(let a=0;a<3;a++)SP.col[i*3+a]=SP.base[i*3+a]*f;}
-  SP.pts.geometry.attributes.position.needsUpdate=true;SP.pts.geometry.attributes.color.needsUpdate=true;}
+  const shots=h>.8?2:1;
+  for(let e=0;e<shots;e++){const o=c.clone().addScaledVector(back,sz*.45).addScaledVector(side,(Math.random()*2-1)*sz*.3).addScaledVector(up,sz*(.12+Math.random()*.2));
+   const m=Math.round(16+34*h),sp=(5+7*h)*k,col=pal[Math.floor(Math.random()*pal.length)];
+   for(let q=0;q<m;q++){const i=SP.i;SP.i=(SP.i+1)%SP.n;const u=Math.random()*2-1,t=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u),v=sp*(.8+Math.random()*.2);
+    SP.pos[i*3]=o.x;SP.pos[i*3+1]=o.y;SP.pos[i*3+2]=o.z;SP.vel[i*3]=r*Math.cos(t)*v;SP.vel[i*3+1]=u*v+sp*.2;SP.vel[i*3+2]=r*Math.sin(t)*v;
+    SP.col[i*3]=col.r;SP.col[i*3+1]=col.g;SP.col[i*3+2]=col.b;SP.life[i]=.55+Math.random()*.35;}}
+  SP.pts.geometry.attributes.color.needsUpdate=true;SP.alive=1.2;}
+ function sparkStep(dt){if(!SP.pts||SP.alive<=0)return;if(!document.querySelector('.rw--zoom')){sparkClear();return;}SP.alive-=dt;const dr=Math.pow(.15,dt);
+  for(let i=0;i<SP.n;i++){if(SP.life[i]<=0){SP.alpha[i]=0;continue;}
+   SP.life[i]-=dt;SP.vel[i*3+1]-=5.5*dt;for(let a=0;a<3;a++){SP.vel[i*3+a]*=dr;SP.pos[i*3+a]+=SP.vel[i*3+a]*dt;}
+   const L=Math.max(0,SP.life[i])/.9;SP.alpha[i]=Math.min(1,L*1.6)*L;}
+  SP.pts.geometry.attributes.position.needsUpdate=true;SP.pts.geometry.attributes.alpha.needsUpdate=true;}
 window.RW_JOLT=a=>{if(!running)return;
   /* 거칠기: 조작이 몰릴수록 차오르고 가만두면 식는다. 평소엔 반동 없음, 차오르면 반동과 불꽃 */
   HEAT.v=Math.min(1,HEAT.v+a*.09);const hk=Math.max(0,Math.min(1,(HEAT.v-.3)/.45));
