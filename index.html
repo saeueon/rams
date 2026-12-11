@@ -1692,7 +1692,35 @@ const SK=(()=>{
  const end=()=>{if(drag)M_.end(drag);drag=null;controls.enabled=true};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('pointerleave',()=>{if(tipEl)tipEl.style.opacity=0;if(onHover)onHover(false)});
 
  let running=false,camTo=null,last=0,pinCb=null,settled=false,tw=0,th=0;
- const JL={p:0,v:0,sh:0,t:0,a:0};window.RW_JOLT=a=>{if(!running||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const now=performance.now();if(now-JL.t<45){if(a<=JL.a)return;const d=a-JL.a;JL.a=a;a=d;}else JL.a=a;JL.t=now;JL.v=Math.max(-12,Math.min(12,JL.v+a*7.5));if(a>=.8)JL.sh=Math.min(1,JL.sh+a*.6);};
+ const JL={p:0,v:0,sh:0,t:0,a:0},HEAT={v:0};
+ /* 불꽃: 제품 뒤(카메라 반대편)에서 터지는 불꽃놀이. 거칠수록 많이, 넓게 */
+ const SP={n:900,i:0,last:0,alive:0,pts:null};
+ SP.pos=new Float32Array(SP.n*3);SP.vel=new Float32Array(SP.n*3);SP.col=new Float32Array(SP.n*3);SP.base=new Float32Array(SP.n*3);SP.life=new Float32Array(SP.n);
+ const SPC=['#ffd27a','#ffb347','#fff1cf','#ff7a4d','#ffe08a'].map(c=>new THREE.Color(c));
+ function sparkInit(){const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.BufferAttribute(SP.pos,3));g2.setAttribute('color',new THREE.BufferAttribute(SP.col,3));
+  const dc=document.createElement('canvas');dc.width=dc.height=64;{const t=dc.getContext('2d'),gr=t.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');t.fillStyle=gr;t.fillRect(0,0,64,64);}
+  const m=new THREE.PointsMaterial({size:1,map:new THREE.CanvasTexture(dc),vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
+  SP.pts=new THREE.Points(g2,m);SP.pts.frustumCulled=false;SP.pts.renderOrder=-1;scene.add(SP.pts);}
+ function sparkBurst(h){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(!SP.pts)sparkInit();
+  const bx=new THREE.Box3().setFromObject(M_.group),c=bx.getCenter(new THREE.Vector3()),sz=bx.getSize(new THREE.Vector3()).length(),k=sz/30;
+  const back=c.clone().sub(camera.position).normalize(),up=new THREE.Vector3(0,1,0),side=new THREE.Vector3().crossVectors(back,up).normalize();
+  SP.pts.material.size=1.6*k;const shots=1+Math.floor(h*2.5);
+  for(let e=0;e<shots;e++){const o=c.clone().addScaledVector(back,sz*.45).addScaledVector(side,(Math.random()*2-1)*sz*.42).addScaledVector(up,sz*(.05+Math.random()*.32));
+   const m=Math.round(30+70*h),sp=(5+9*h)*k,col=SPC[Math.floor(Math.random()*SPC.length)];
+   for(let q=0;q<m;q++){const i=SP.i;SP.i=(SP.i+1)%SP.n;const u=Math.random()*2-1,t=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u),v=sp*(.55+Math.random()*.45);
+    SP.pos[i*3]=o.x;SP.pos[i*3+1]=o.y;SP.pos[i*3+2]=o.z;SP.vel[i*3]=r*Math.cos(t)*v;SP.vel[i*3+1]=u*v+sp*.25;SP.vel[i*3+2]=r*Math.sin(t)*v;
+    const cc=Math.random()<.25?SPC[2]:col;SP.base[i*3]=cc.r;SP.base[i*3+1]=cc.g;SP.base[i*3+2]=cc.b;SP.life[i]=.7+Math.random()*.6;}}
+  SP.alive=1.4;}
+ function sparkStep(dt){if(!SP.pts||SP.alive<=0)return;SP.alive-=dt;const g=9*(M_?1:1),dr=Math.pow(.2,dt);
+  for(let i=0;i<SP.n;i++){if(SP.life[i]<=0){SP.col[i*3]=SP.col[i*3+1]=SP.col[i*3+2]=0;continue;}
+   SP.life[i]-=dt;SP.vel[i*3+1]-=g*dt*.6;for(let a=0;a<3;a++){SP.vel[i*3+a]*=dr;SP.pos[i*3+a]+=SP.vel[i*3+a]*dt;}
+   const L=Math.max(0,SP.life[i]),f=L*L*(1.4+Math.random()*.6);for(let a=0;a<3;a++)SP.col[i*3+a]=SP.base[i*3+a]*f;}
+  SP.pts.geometry.attributes.position.needsUpdate=true;SP.pts.geometry.attributes.color.needsUpdate=true;}
+window.RW_JOLT=a=>{if(!running)return;
+  /* 거칠기: 조작이 몰릴수록 차오르고 가만두면 식는다. 평소엔 반동 없음, 차오르면 반동과 불꽃 */
+  HEAT.v=Math.min(1,HEAT.v+a*.09);const hk=Math.max(0,Math.min(1,(HEAT.v-.3)/.45));
+  if(HEAT.v>.45&&performance.now()-SP.last>110){SP.last=performance.now();sparkBurst(HEAT.v);}
+  if(hk<=0||matchMedia('(prefers-reduced-motion: reduce)').matches)return;a*=hk;const now=performance.now();if(now-JL.t<45){if(a<=JL.a)return;const d=a-JL.a;JL.a=a;a=d;}else JL.a=a;JL.t=now;JL.v=Math.max(-12,Math.min(12,JL.v+a*7.5));if(a>=.8)JL.sh=Math.min(1,JL.sh+a*.6);};
  function step(dt){
   const G=M_.group;if(settled&&(!drag||drag.kind==='none')){let r=Math.atan2(Math.sin(G.rotation.y),Math.cos(G.rotation.y));G.rotation.y=r+(0-r)*ease(1.8,dt);}
   if(camTo){camTo.k=Math.min(1,camTo.k+dt/1.1);const e=1-Math.pow(1-camTo.k,3);camera.position.lerpVectors(camTo.p0,camTo.p,e);controls.target.lerpVectors(camTo.t0,camTo.t,e);if(camTo.k>=1)camTo=null;}
@@ -1700,7 +1728,7 @@ const SK=(()=>{
   /* 손맛: 조작할 때마다 제품이 살짝 눌렸다 튀어 오르는 스프링 */
   JL.v+=(-JL.p*520-JL.v*26)*dt;JL.p+=JL.v*dt;if(Math.abs(JL.p)<1e-4&&Math.abs(JL.v)<1e-3){JL.p=0;JL.v=0;}
   if(G.userData.by===undefined)G.userData.by=G.position.y;const q=JL.p;G.scale.set(1+q*.08,1-q*.15,1+q*.08);G.position.y=G.userData.by-q*.8;
-  JL.sh=Math.max(0,JL.sh-dt*7);}
+  JL.sh=Math.max(0,JL.sh-dt*7);HEAT.v=Math.max(0,HEAT.v-dt*.22);sparkStep(dt);}
  function frame(ts){if(!running)return;const dt=Math.min(.05,(ts-(last||ts))/1000||1/60);last=ts;step(dt);controls.update();const sk=JL.sh*JL.sh*.18,ox=(Math.random()*2-1)*sk,oy=(Math.random()*2-1)*sk;camera.position.x+=ox;camera.position.y+=oy;renderer.render(scene,camera);camera.position.x-=ox;camera.position.y-=oy;
   if(pinCb){const w=el.clientWidth,h=el.clientHeight;pinCb(M_.anchors.map(f=>{const v=f().project(camera);return[(v.x+1)/2*w,(1-v.y)/2*h,v.z<1]}));}
   requestAnimationFrame(frame);}
