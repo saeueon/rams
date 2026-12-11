@@ -269,6 +269,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
  .rw__lb-stage{inset:96px 12px 72px}.rw__lb-top{padding:20px 16px 0 20px}.rw__lb-foot{left:16px;right:16px}.rw__lb-hint{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 모바일 상세 화면: 토스트를 하단 '작품 설명' 바(56px) 위로 올림 */
+@media(max-width:749px){body:has(.rw--zoom) #toast{left:50%;bottom:calc(56px + 16px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 40px);text-align:center}}
 </style>
 </head>
 <body>
@@ -403,6 +406,11 @@ const bodies=[...actors.children].map(el=>({el,fig:el.querySelector('.rw__figure
    파일이 없으면 지금처럼 글자로 남는다.
    ========================================================= */
 const LOGO={img:null,spots:[],hooks:[]};
+/* 거칠기 미터 — 반동, 불꽃, 디터 람스 눈치가 모두 이 값 하나로 움직인다.
+   제품을 누를 때마다 +1, 빠르게 휘저으면 속도만큼 더해지고, 가만두면 0.7초 시간상수로 식는다.
+   기준: 2.2부터 반동(초당 약 3번 넘게 누를 때), 2.8부터 불꽃(약 4번), 3.6이면 눈치(약 5번 또는 거친 휘젓기) */
+const ROUGH={s:0,t:0,get(){const n=performance.now();this.s*=Math.exp(-(n-this.t)/700);this.t=n;return this.s},add(w){this.get();this.s=Math.min(9,this.s+w);return this.s}};
+window.RW_ROUGH=ROUGH;
 function logoText(x,str,X,Y){const T=x.getTransform(),fs=parseFloat((x.font.match(/([\d.]+)px/)||[0,20])[1]),m=x.measureText(str),al=x.textAlign;
  const w=m.width,lx=al==='center'?X-w/2:al==='right'||al==='end'?X-w:X,bl=x.textBaseline,top=bl==='middle'?Y-fs*.38:bl==='top'||bl==='hanging'?Y-fs*.02:Y-fs*.78,bh=fs*.9;
  const pts=[[lx-fs*.3,top-fs*.25],[lx+w+fs*.3,top-fs*.25],[lx-fs*.3,top+bh+fs*.25],[lx+w+fs*.3,top+bh+fs*.25]].map(([a,b])=>[T.a*a+T.c*b+T.e,T.b*a+T.d*b+T.f]);
@@ -1692,7 +1700,7 @@ const SK=(()=>{
  const end=()=>{if(drag)M_.end(drag);drag=null;controls.enabled=true};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('pointerleave',()=>{if(tipEl)tipEl.style.opacity=0;if(onHover)onHover(false)});
 
  let running=false,camTo=null,last=0,pinCb=null,settled=false,tw=0,th=0;
- const JL={p:0,v:0,sh:0,t:0,a:0},HEAT={v:0,score:0,acts:[]};
+ const JL={p:0,v:0,sh:0,t:0,a:0},HEAT={};
  /* 불꽃: 제품 뒤(카메라 반대편)에서 터지는 불꽃놀이. 거칠수록 많이, 넓게 */
  const SP={n:900,i:0,last:0,alive:0,pts:null};
  SP.pos=new Float32Array(SP.n*3);SP.vel=new Float32Array(SP.n*3);SP.col=new Float32Array(SP.n*3);SP.base=new Float32Array(SP.n*3);SP.life=new Float32Array(SP.n);
@@ -1725,14 +1733,8 @@ const SK=(()=>{
   SP.pts.geometry.attributes.position.needsUpdate=true;SP.pts.geometry.attributes.alpha.needsUpdate=true;}
 window.RW_JOLT=a=>{if(!running)return;
   /* 거칠기: 조작이 몰릴수록 차오르고 가만두면 식는다. 평소엔 반동 없음, 차오르면 반동과 불꽃 */
-  /* 거칠기는 '빠르게 몰린 조작 횟수'로만 판단한다. 한 번 누를 때 겹쳐 나는 소리는 한 번으로 치고(90ms),
-     최근 1.2초 안의 조작 점수가 쌓여야만 효과가 나온다. 처음 만지거나 간격을 두고 누르면 아무 일도 없다 */
-  {const now=performance.now(),w=a>=.6?1:Math.max(.15,a),last=HEAT.acts[HEAT.acts.length-1];
-   if(last&&now-last.t<90)last.w=Math.max(last.w,w);else HEAT.acts.push({t:now,w});
-   while(HEAT.acts.length&&now-HEAT.acts[0].t>1200)HEAT.acts.shift();
-   HEAT.score=HEAT.acts.reduce((m,e)=>m+e.w,0);HEAT.v=Math.min(1,HEAT.score/8);}
-  const hk=Math.max(0,Math.min(1,(HEAT.score-4.5)/3));
-  if(HEAT.score>=5.5&&performance.now()-SP.last>110){SP.last=performance.now();sparkBurst(Math.min(1,(HEAT.score-4)/5));}
+  const rs=RW_ROUGH.get(),hk=Math.max(0,Math.min(1,(rs-2.2)/1.8));
+  if(rs>=2.8&&performance.now()-SP.last>110){SP.last=performance.now();sparkBurst(Math.min(1,(rs-2.4)/2.4));}
   if(hk<=0||matchMedia('(prefers-reduced-motion: reduce)').matches)return;a*=hk;const now=performance.now();if(now-JL.t<45){if(a<=JL.a)return;const d=a-JL.a;JL.a=a;a=d;}else JL.a=a;JL.t=now;JL.v=Math.max(-12,Math.min(12,JL.v+a*7.5));if(a>=.8)JL.sh=Math.min(1,JL.sh+a*.6);};
  function step(dt){
   const G=M_.group;if(settled&&(!drag||drag.kind==='none')){let r=Math.atan2(Math.sin(G.rotation.y),Math.cos(G.rotation.y));G.rotation.y=r+(0-r)*ease(1.8,dt);}
@@ -1983,11 +1985,11 @@ kick();
   host.style.setProperty('--g1',`translate(calc(${x}% + ${tx}px),${y}%) rotate(${r}deg) scale(${sc})`);
   host.classList.remove('is-on');void host.offsetWidth;host.classList.add('is-on');
   lastLine=pick(LINES.length,lastLine);say(LINES[lastLine]);
-  setTimeout(()=>{host.classList.remove('is-on');busy=false;cool=performance.now()+6000;clicks=[];rough=0},3700);
+  setTimeout(()=>{host.classList.remove('is-on');busy=false;cool=performance.now()+6000;RW_ROUGH.s=0},3700);
  };
- st.addEventListener('pointerdown',e=>{if(!onProd(e))return;const t=performance.now();clicks=clicks.filter(c=>t-c<2200);clicks.push(t);if(clicks.length>=8)show();last={x:e.clientX,y:e.clientY,t}},{capture:true});
+ st.addEventListener('pointerdown',e=>{if(!onProd(e))return;const t=performance.now();if(RW_ROUGH.add(1)>=3.6)show();last={x:e.clientX,y:e.clientY,t}},{capture:true});
  st.addEventListener('pointermove',e=>{if(!(e.buttons&1)||!last||!document.querySelector('.rw--zoom')){last=null;return}const t=performance.now(),dt=Math.max(1,t-last.t),d=Math.hypot(e.clientX-last.x,e.clientY-last.y);
-  rough*=Math.exp(-dt/700);if(d/dt>1.6)rough+=d;if(rough>1800)show();last={x:e.clientX,y:e.clientY,t}},{capture:true});
+  const v=Math.min(6,d/dt);if(v>1.2){if(RW_ROUGH.add((v-1.2)*1.6*dt/1000)>=3.6)show();if(window.RW_JOLT&&Math.random()<dt/120)window.RW_JOLT(.0001);}last={x:e.clientX,y:e.clientY,t}},{capture:true});
  st.addEventListener('pointerup',()=>{last=null},{capture:true});
 })();
 
