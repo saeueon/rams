@@ -1565,7 +1565,7 @@ const SK=(()=>{
   /* ---- 뒷면: 구멍 판, 표기, 나사, Ton 노브, 단자 ---- */
   const backT=cv(Math.round(PW*PX),Math.round(PH*PX),(x,w,h)=>{x.fillStyle='#dedcd4';x.fillRect(0,0,w,h);
    const nx=27,ny=13,x0=-(nx-1)*.62/2,y0=PH/2-1.4;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const [a,b]=Cx(x0+i*.62,y0-j*.62);x.fillStyle='#1d1c1a';x.beginPath();x.arc(a,b,.17*PX,0,7);x.fill();}
-   x.save();x.fillStyle='#232220';x.font=`700 ${.62*PX}px Inter,sans-serif`;x.textBaseline='middle';const [ta,tb]=Cx(-PW/2+1.1,-PH/2+1.3);x.fillText('Braun SK 2/2',ta,tb);
+   x.save();x.fillStyle='#232220';x.font=`500 ${.32*PX}px Inter,sans-serif`;x.textBaseline='middle';const [ta,tb]=Cx(-PW/2+1.1,PH/2-.9);x.fillText('Braun SK 2/2',ta,tb);
    x.font=`500 ${.32*PX}px Inter,sans-serif`;const [ua,ub]=Cx(PW/2-3.6,PH/2-.9);x.fillText('200 Ohm',ua,ub);const [va,vb]=Cx(2.1,-PH/2+3.2);x.fillText('Ton',va,vb);x.restore();});
   backT.repeat.set(1/PW,1/PH);backT.offset.set(.5,.5);
   {const b=new THREE.Mesh(new THREE.ShapeGeometry(rrShape(PW+.02,PH+.02,PR),16),new THREE.MeshPhysicalMaterial({map:backT,roughness:.5,clearcoat:.2}));b.rotation.y=Math.PI;b.position.set(0,YC,-ZF+.55);g.add(b);
