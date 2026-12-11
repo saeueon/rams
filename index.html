@@ -529,7 +529,7 @@ const SK=(()=>{
   wood:new THREE.MeshPhysicalMaterial({map:wood,roughness:.55,roughnessMap:woodBump,bumpMap:woodBump,bumpScale:.025,clearcoat:.45,clearcoatRoughness:.3}),
   white:new THREE.MeshPhysicalMaterial({color:'#EAEAE8',roughness:.3,clearcoat:.7,clearcoatRoughness:.15}),
   platter:new THREE.MeshStandardMaterial({color:'#EEEDEC',roughness:.75}),
-  knob:new THREE.MeshPhysicalMaterial({color:'#C4C6C5',roughness:.32,clearcoat:.5,clearcoatRoughness:.25,bumpMap:peel,bumpScale:.003}),
+  knob:new THREE.MeshPhysicalMaterial({color:'#CBCDCC',roughness:.55,clearcoat:.12,clearcoatRoughness:.6,bumpMap:peel,bumpScale:.002}),
   grey:new THREE.MeshStandardMaterial({color:'#7E8081',roughness:.45,metalness:.4,bumpMap:brush,bumpScale:.003}),
   alu:new THREE.MeshStandardMaterial({color:'#cfcfcf',metalness:1,roughness:.28,bumpMap:brush,bumpScale:.004}),
   dark:new THREE.MeshStandardMaterial({color:'#3a3a3a',roughness:.6}),rubber:new THREE.MeshStandardMaterial({color:'#2a2a2a',roughness:.9}),
@@ -580,15 +580,25 @@ const SK=(()=>{
  const lever=box(.5,.5,.42,M.white,S0.x,DECK+.25,S0.zs[1]);
  const speedHit=box(1.1,.6,S0.z1-S0.z0,new THREE.MeshBasicMaterial({visible:false}),S0.x-.3,DECK+.3,(S0.z0+S0.z1)/2);speedHit.castShadow=false;
  tag(lever,'speed','');tag(speedHit,'speed','');
- const knob=(x,z,r,label,id)=>{const g=new THREE.Group();g.position.set(x,DECK,z);sk.add(g);cyl(r*.86,.15,M.grey,0,.07,0,g,40);cyl(r,r*1.05,M.knob,0,.15+r*.52,0,g,48,r*1.02);
-  const cap=new THREE.Mesh(new THREE.SphereGeometry(r,40,16,0,Math.PI*2,0,Math.PI*.22),M.knob);cap.position.y=.15+r*1.05-r*Math.cos(Math.PI*.22);cap.castShadow=true;g.add(cap);
-  box(.08,.04,r*.55,M.dark,0,.15+r*1.06+.02,-r*.55,g);tag(g,'knob',label,id);return g};
+ /* 노브: 실물 단면(아래가 살짝 넓은 원기둥 + 둥글게 말린 윗모서리 + 완만한 윗면)을 회전체 하나로 */
+ const knobGeo=r=>{const H=r*1.05,rb=r,rt=r*.94,f=r*.2,d=r*.07,P=[new THREE.Vector2(0,0),new THREE.Vector2(rb,0)];
+  for(let k=1;k<=6;k++){const t=k/6;P.push(new THREE.Vector2(rb+(rt-rb)*t,(H-f)*t));}
+  for(let k=1;k<=10;k++){const a=k/10*Math.PI/2;P.push(new THREE.Vector2(rt-f+f*Math.cos(a),H-f+f*Math.sin(a)));}
+  const x0=rt-f;for(let k=1;k<=10;k++){const x=x0*(1-k/10);P.push(new THREE.Vector2(Math.max(x,0),H+d*(1-(x/x0)**2)));}
+  return new THREE.LatheGeometry(P,56)};
+ const knob=(x,z,r,label,id)=>{const g=new THREE.Group();g.position.set(x,DECK,z);sk.add(g);cyl(r*.86,.15,M.grey,0,.07,0,g,40);
+  const b=new THREE.Mesh(knobGeo(r),M.knob);b.position.y=.15;b.castShadow=b.receiveShadow=true;g.add(b);
+  box(.05,.02,r*.42,M.dark,0,.15+r*1.12-.004,-r*.48,g);tag(g,'knob',label,id);return g};
  const knobs=[knob(12.9,-4.6,.85,'Höhen(고음) — 좌우로 돌리기',0),knob(12.9,-.7,.85,'Tiefen(저음) — 좌우로 돌리기',1),knob(12.9,3.2,.85,'Lautstärke(음량) — 좌우로 돌리기',2),knob(L.sender.x,L.sender.z,1.2,'Sender(선국) — 좌우로 돌리기',3)];
  const kv=[.5,.5,.4,.5];
  const D=L.dial;box(D.x1-D.x0+.3,.3,D.z1-D.z0+.3,M.grey,(D.x0+D.x1)/2,DECK+.05,(D.z0+D.z1)/2);
  box(D.x1-D.x0,.3,D.z1-D.z0,[M.paint,M.paint,M.dial,M.paint,M.paint,M.paint],(D.x0+D.x1)/2,DECK+.15,(D.z0+D.z1)/2);
  const needle=box(D.x1-D.x0-.3,.05,.06,new THREE.MeshBasicMaterial({color:'#b23a2a'}),(D.x0+D.x1)/2,DECK+.32,0);needle.castShadow=false;
- const buttons=[];L.btns.xs.forEach((bx,i)=>{box(1.95,.2,1.45,M.grey,bx,DECK+.05,L.btns.z);const b=box(1.82,.9,1.32,M.knob,bx,DECK+.45,L.btns.z);b.y0=DECK+.45;
+ /* 피아노 키: 상판에 파인 홈 하나에 각진 키 4개가 붙어 있고, 윗면은 앞뒤로 살짝 오목하다 */
+ const keyGeo=(w,h,d)=>{const sh=new THREE.Shape(),dd=d/2,e=.07;sh.moveTo(-dd,0);sh.lineTo(dd,0);sh.lineTo(dd,h-e);sh.quadraticCurveTo(dd,h,dd-e,h);sh.quadraticCurveTo(0,h-.07,-dd+e,h);sh.quadraticCurveTo(-dd,h,-dd,h-e);sh.lineTo(-dd,0);
+  const g=new THREE.ExtrudeGeometry(sh,{depth:w-.06,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:2,curveSegments:10});g.rotateY(Math.PI/2);g.center();return g};
+ {const xs=L.btns.xs,w=xs[xs.length-1]-xs[0]+1.95+.12;box(w,.08,1.32+.16,M.dark,(xs[0]+xs[xs.length-1])/2,DECK+.04,L.btns.z);}
+ const buttons=[];L.btns.xs.forEach((bx,i)=>{const b=new THREE.Mesh(keyGeo(1.9,.9,1.32),M.knob);b.position.set(bx,DECK+.45,L.btns.z);b.castShadow=b.receiveShadow=true;sk.add(b);b.y0=DECK+.45;
   tag(b,'btn',['Aus — 눌러서 전원 끄기','Phono — 눌러서 레코드','MW — 눌러서 중파 라디오','UKW — 눌러서 FM 라디오'][i],i);buttons.push(b)});
  let bandSel=0;buttons[0].pressed=true;
  const lidPivot=new THREE.Group();lidPivot.position.set(0,24.25,-14.3);sk.add(lidPivot);
