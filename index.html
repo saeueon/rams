@@ -400,7 +400,7 @@ const bodies=[...actors.children].map(el=>({el,fig:el.querySelector('.rw__figure
 const AU={ac:null,muted:false};
 function audio(){if(AU.ac)return;const ac=AU.ac=new(window.AudioContext||window.webkitAudioContext)();
  AU.out=ac.createGain();AU.out.connect(ac.destination);AU.out.gain.value=AU.muted?0:1;
- AU.mech=ac.createGain();AU.mech.gain.value=.9;AU.mech.connect(AU.out);
+ AU.mech=ac.createGain();AU.mech.gain.value=1;/* 기계음 버스: 컴프레서로 어택을 앞으로 당기고, 끝에서 살짝 포화시켜 배음과 안전한 상한을 만든다 ('찰진' 손맛) */{const sh=ac.createWaveShaper(),c=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;c[i]=Math.tanh(2.2*x)/Math.tanh(2.2);}sh.curve=c;sh.oversample='2x';const cp=ac.createDynamicsCompressor();cp.threshold.value=-20;cp.knee.value=6;cp.ratio.value=4;cp.attack.value=.004;cp.release.value=.09;const mk=ac.createGain();mk.gain.value=1.55;AU.mech.connect(cp).connect(mk).connect(sh).connect(AU.out);}
  AU.master=ac.createGain();AU.master.gain.value=0;AU.low=ac.createBiquadFilter();AU.low.type='lowshelf';AU.low.frequency.value=220;AU.high=ac.createBiquadFilter();AU.high.type='highshelf';AU.high.frequency.value=3200;
  AU.master.connect(AU.low).connect(AU.high).connect(AU.out);
  const nb=AU.nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -428,19 +428,28 @@ function musPlayer(dst){const ac=AU.ac,P={on:false,src:null,idx:-1,rate:1,g:ac.c
  return P;}
 function amChain(f=1300){const ac=AU.ac,hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=280;lp.type='lowpass';lp.frequency.value=f*2;lp.Q.value=.7;hp.connect(lp).connect(AU.master);return{in:hp,lp}}
 const wow=(t,d=.0025)=>1+d*Math.sin(t*2*Math.PI*.55)+d*.4*Math.sin(t*2*Math.PI*7.3);
-function burst(f,q,dur,gain,when=0,type='bandpass'){const ac=AU.ac;if(!ac)return;const t=ac.currentTime+when,s=ac.createBufferSource();s.buffer=AU.nb;const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=ac.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(b).connect(g).connect(AU.mech);s.start(t,Math.random());s.stop(t+dur+.05)}
-function thump(f,dur,gain,when=0){const ac=AU.ac;if(!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.5,t+dur);g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(g).connect(AU.mech);o.start(t);o.stop(t+dur+.02)}
+const jit=(v,a=.08)=>v*(1+(Math.random()*2-1)*a);
+const jolt=a=>{if(window.RW_JOLT)window.RW_JOLT(a)};
+function burst(f,q,dur,gain,when=0,type='bandpass'){const ac=AU.ac;if(!ac)return;const t=ac.currentTime+when,s=ac.createBufferSource();s.buffer=AU.nb;const b=ac.createBiquadFilter();b.type=type;b.frequency.value=jit(f,.06);b.Q.value=q;const g=ac.createGain();g.gain.setValueAtTime(gain*1.25,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(b).connect(g).connect(AU.mech);s.start(t,Math.random());s.stop(t+dur+.05);
+ if(dur<.07&&gain>.12)click(Math.max(2500,f*1.4),gain*.45,when)}
+/* 어택: 3ms짜리 고역 잡음. 모든 짧은 기계음 앞에 붙어 소리의 '날'을 세운다 */
+function click(f,gain,when=0){const ac=AU.ac;if(!ac)return;const t=ac.currentTime+when,s=ac.createBufferSource();s.buffer=AU.nb;const b=ac.createBiquadFilter();b.type='highpass';b.frequency.value=jit(f,.1);const g=ac.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0005,t+.004);s.connect(b).connect(g).connect(AU.mech);s.start(t,Math.random());s.stop(t+.02)}
+/* 몸통: 좁은 대역에서 짧게 울리는 플라스틱, 금속 케이스의 공명 */
+function body(f,q,dur,gain,when=0){const ac=AU.ac;if(!ac)return;const t=ac.currentTime+when,s=ac.createBufferSource();s.buffer=AU.nb;const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=jit(f,.05);b.Q.value=q;const g=ac.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(b).connect(g).connect(AU.mech);s.start(t,Math.random());s.stop(t+dur+.05)}
+/* 쿵: 사인 하강음 + 노트북 스피커에서도 들리도록 3배음을 섞는다 */
+function thump(f,dur,gain,when=0){const ac=AU.ac;if(!ac)return;const t=ac.currentTime+when;f=jit(f,.05);
+ [[f,gain*1.3,'sine'],[f*3,gain*.45,'triangle']].forEach(([fr,gn,ty])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(fr*.5,t+dur);g.gain.setValueAtTime(gn,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur*(ty==='sine'?1:.6));o.connect(g).connect(AU.mech);o.start(t);o.stop(t+dur+.02)})}
 const SND={
- tick(){burst(4800,5,.012,.3);burst(1700,2,.02,.1)},
- btnDown(){burst(2600,2,.022,.55);thump(190,.06,.35);burst(5200,6,.008,.2,.012)},
- btnUp(){burst(3300,3,.02,.22,.04)},
- speed(){burst(2000,3,.03,.45);thump(260,.04,.25);burst(4200,5,.01,.2,.02)},
- lidOpen(){burst(500,.7,.4,.12,0,'lowpass');burst(2200,3,.03,.15)},
- lidClose(){thump(95,.16,.55);burst(1300,1.5,.06,.35);burst(4000,4,.015,.15,.01)},
- ignite(){burst(7000,3,.018,.55);burst(3200,1.2,.05,.45,.004);thump(140,.05,.22);burst(900,.6,.22,.16,.02,'lowpass')},
- douse(){burst(700,.7,.16,.12,0,'lowpass')},
- needle(){thump(70,.09,.25);burst(900,1,.05,.2)},
- swish(){burst(900,.6,.18,.05,0,'lowpass')}
+ tick(){click(6200,.5);body(2600,11,.028,.42);thump(320,.022,.18);jolt(.22)},
+ btnDown(){click(5200,.95);body(1750,9,.055,.75);body(3800,7,.018,.32,.005);thump(150,.075,.62);jolt(1)},
+ btnUp(){click(4300,.5);body(2300,8,.03,.38);jolt(.35)},
+ speed(){click(5600,.85);body(2100,9,.045,.62);thump(240,.05,.4);jolt(.8)},
+ lidOpen(){burst(500,.7,.4,.12,0,'lowpass');click(3200,.35);body(1400,5,.05,.25);jolt(.4)},
+ lidClose(){thump(85,.2,.85);body(950,4,.09,.55);click(3000,.6);burst(4000,4,.015,.15,.01);jolt(1.25)},
+ ignite(){click(7500,.8);burst(7000,3,.018,.55);burst(3200,1.2,.05,.45,.004);thump(140,.05,.3);burst(900,.6,.22,.18,.02,'lowpass');jolt(.9)},
+ douse(){burst(700,.7,.16,.14,0,'lowpass');body(1200,6,.03,.25);jolt(.3)},
+ needle(){thump(70,.09,.32);click(2600,.35);burst(900,1,.05,.22);jolt(.45)},
+ swish(){burst(900,.6,.18,.06,0,'lowpass')}
 };
 const setLoop=(l,v)=>{if(AU.ac)l.g.gain.setTargetAtTime(v,AU.ac.currentTime,.08)};
 addEventListener('pointerdown',()=>{audio();if(AU.ac.state==='suspended')AU.ac.resume()},{capture:true});
@@ -1653,11 +1662,16 @@ const SK=(()=>{
  const end=()=>{if(drag)M_.end(drag);drag=null;controls.enabled=true};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('pointerleave',()=>{if(tipEl)tipEl.style.opacity=0;if(onHover)onHover(false)});
 
  let running=false,camTo=null,last=0,pinCb=null,settled=false,tw=0,th=0;
+ const JL={p:0,v:0,sh:0};window.RW_JOLT=a=>{if(!running||matchMedia('(prefers-reduced-motion: reduce)').matches)return;JL.v=Math.max(-12,Math.min(12,JL.v+a*7.5));if(a>=.8)JL.sh=Math.min(1,JL.sh+a*.6);};
  function step(dt){
   const G=M_.group;if(settled&&(!drag||drag.kind==='none')){let r=Math.atan2(Math.sin(G.rotation.y),Math.cos(G.rotation.y));G.rotation.y=r+(0-r)*ease(1.8,dt);}
   if(camTo){camTo.k=Math.min(1,camTo.k+dt/1.1);const e=1-Math.pow(1-camTo.k,3);camera.position.lerpVectors(camTo.p0,camTo.p,e);controls.target.lerpVectors(camTo.t0,camTo.t,e);if(camTo.k>=1)camTo=null;}
-  M_.step(dt,running,drag&&drag.kind!=='none'?drag:null);}
- function frame(ts){if(!running)return;const dt=Math.min(.05,(ts-(last||ts))/1000||1/60);last=ts;step(dt);controls.update();renderer.render(scene,camera);
+  M_.step(dt,running,drag&&drag.kind!=='none'?drag:null);
+  /* 손맛: 조작할 때마다 제품이 살짝 눌렸다 튀어 오르는 스프링 */
+  JL.v+=(-JL.p*520-JL.v*26)*dt;JL.p+=JL.v*dt;if(Math.abs(JL.p)<1e-4&&Math.abs(JL.v)<1e-3){JL.p=0;JL.v=0;}
+  if(G.userData.by===undefined)G.userData.by=G.position.y;const q=JL.p;G.scale.set(1+q*.08,1-q*.15,1+q*.08);G.position.y=G.userData.by-q*.8;
+  JL.sh=Math.max(0,JL.sh-dt*7);}
+ function frame(ts){if(!running)return;const dt=Math.min(.05,(ts-(last||ts))/1000||1/60);last=ts;step(dt);controls.update();const sk=JL.sh*JL.sh*.18,ox=(Math.random()*2-1)*sk,oy=(Math.random()*2-1)*sk;camera.position.x+=ox;camera.position.y+=oy;renderer.render(scene,camera);camera.position.x-=ox;camera.position.y-=oy;
   if(pinCb){const w=el.clientWidth,h=el.clientHeight;pinCb(M_.anchors.map(f=>{const v=f().project(camera);return[(v.x+1)/2*w,(1-v.y)/2*h,v.z<1]}));}
   requestAnimationFrame(frame);}
  return{
