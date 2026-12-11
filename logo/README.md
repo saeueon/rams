@@ -4,6 +4,6 @@
 
 - `braun.svg` (가장 선명, 권장)
 - `braun.png` (배경 투명, 가로 2000px 이상 권장)
-- `braun.webp`
+- `braun.webp` (또는 `braun_logo.webp`, `braun_logo.png`, `braun_logo.svg`)
 
 색은 각 제품 자리의 원래 인쇄색(검정, 짙은 회색 등)으로 자동으로 입혀집니다. 파일이 없으면 지금처럼 글자로 표시됩니다.
