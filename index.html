@@ -1692,7 +1692,7 @@ const SK=(()=>{
  const end=()=>{if(drag)M_.end(drag);drag=null;controls.enabled=true};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('pointerleave',()=>{if(tipEl)tipEl.style.opacity=0;if(onHover)onHover(false)});
 
  let running=false,camTo=null,last=0,pinCb=null,settled=false,tw=0,th=0;
- const JL={p:0,v:0,sh:0,t:0,a:0},HEAT={v:0};
+ const JL={p:0,v:0,sh:0,t:0,a:0},HEAT={v:0,score:0,acts:[]};
  /* 불꽃: 제품 뒤(카메라 반대편)에서 터지는 불꽃놀이. 거칠수록 많이, 넓게 */
  const SP={n:900,i:0,last:0,alive:0,pts:null};
  SP.pos=new Float32Array(SP.n*3);SP.vel=new Float32Array(SP.n*3);SP.col=new Float32Array(SP.n*3);SP.base=new Float32Array(SP.n*3);SP.life=new Float32Array(SP.n);
@@ -1725,8 +1725,14 @@ const SK=(()=>{
   SP.pts.geometry.attributes.position.needsUpdate=true;SP.pts.geometry.attributes.alpha.needsUpdate=true;}
 window.RW_JOLT=a=>{if(!running)return;
   /* 거칠기: 조작이 몰릴수록 차오르고 가만두면 식는다. 평소엔 반동 없음, 차오르면 반동과 불꽃 */
-  HEAT.v=Math.min(1,HEAT.v+a*.09);const hk=Math.max(0,Math.min(1,(HEAT.v-.3)/.45));
-  if(HEAT.v>.45&&performance.now()-SP.last>110){SP.last=performance.now();sparkBurst(HEAT.v);}
+  /* 거칠기는 '빠르게 몰린 조작 횟수'로만 판단한다. 한 번 누를 때 겹쳐 나는 소리는 한 번으로 치고(90ms),
+     최근 1.2초 안의 조작 점수가 쌓여야만 효과가 나온다. 처음 만지거나 간격을 두고 누르면 아무 일도 없다 */
+  {const now=performance.now(),w=a>=.6?1:Math.max(.15,a),last=HEAT.acts[HEAT.acts.length-1];
+   if(last&&now-last.t<90)last.w=Math.max(last.w,w);else HEAT.acts.push({t:now,w});
+   while(HEAT.acts.length&&now-HEAT.acts[0].t>1200)HEAT.acts.shift();
+   HEAT.score=HEAT.acts.reduce((m,e)=>m+e.w,0);HEAT.v=Math.min(1,HEAT.score/8);}
+  const hk=Math.max(0,Math.min(1,(HEAT.score-4.5)/3));
+  if(HEAT.score>=5.5&&performance.now()-SP.last>110){SP.last=performance.now();sparkBurst(Math.min(1,(HEAT.score-4)/5));}
   if(hk<=0||matchMedia('(prefers-reduced-motion: reduce)').matches)return;a*=hk;const now=performance.now();if(now-JL.t<45){if(a<=JL.a)return;const d=a-JL.a;JL.a=a;a=d;}else JL.a=a;JL.t=now;JL.v=Math.max(-12,Math.min(12,JL.v+a*7.5));if(a>=.8)JL.sh=Math.min(1,JL.sh+a*.6);};
  function step(dt){
   const G=M_.group;if(settled&&(!drag||drag.kind==='none')){let r=Math.atan2(Math.sin(G.rotation.y),Math.cos(G.rotation.y));G.rotation.y=r+(0-r)*ease(1.8,dt);}
@@ -1735,7 +1741,7 @@ window.RW_JOLT=a=>{if(!running)return;
   /* 손맛: 조작할 때마다 제품이 살짝 눌렸다 튀어 오르는 스프링 */
   JL.v+=(-JL.p*520-JL.v*26)*dt;JL.p+=JL.v*dt;if(Math.abs(JL.p)<1e-4&&Math.abs(JL.v)<1e-3){JL.p=0;JL.v=0;}
   if(G.userData.by===undefined)G.userData.by=G.position.y;const q=JL.p;G.scale.set(1+q*.08,1-q*.15,1+q*.08);G.position.y=G.userData.by-q*.8;
-  JL.sh=Math.max(0,JL.sh-dt*7);HEAT.v=Math.max(0,HEAT.v-dt*.22);sparkStep(dt);}
+  JL.sh=Math.max(0,JL.sh-dt*7);sparkStep(dt);}
  function frame(ts){if(!running)return;const dt=Math.min(.05,(ts-(last||ts))/1000||1/60);last=ts;step(dt);controls.update();const sk=JL.sh*JL.sh*.18,ox=(Math.random()*2-1)*sk,oy=(Math.random()*2-1)*sk;camera.position.x+=ox;camera.position.y+=oy;renderer.render(scene,camera);camera.position.x-=ox;camera.position.y-=oy;
   if(pinCb){const w=el.clientWidth,h=el.clientHeight;pinCb(M_.anchors.map(f=>{const v=f().project(camera);return[(v.x+1)/2*w,(1-v.y)/2*h,v.z<1]}));}
   requestAnimationFrame(frame);}
