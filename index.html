@@ -1718,9 +1718,11 @@ const SK=(()=>{
   const bx=new THREE.Box3().setFromObject(M_.group),c=bx.getCenter(new THREE.Vector3()),sz=bx.getSize(new THREE.Vector3()).length(),k=sz/30;
   SP.pts.material.uniforms.size.value=.9*k;SP.pts.material.uniforms.scale.value=renderer.domElement.height/2;
   const pal=document.documentElement.dataset.theme==='dark'?SPC.dark:SPC.light;
-  const back=c.clone().sub(camera.position).normalize(),up=new THREE.Vector3(0,1,0),side=new THREE.Vector3().crossVectors(back,up).normalize();
+  /* '뒤'는 화면 기준: 카메라의 위, 옆 방향으로 제품 실루엣 바깥에서 터지게 해서, 납작하게 누운 제품(ET 66 등)에서도 가려지지 않는다 */
+  const back=c.clone().sub(camera.position).normalize(),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion).normalize(),side=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion).normalize();
+  const sb=bx.getSize(new THREE.Vector3());
   const shots=h>.8?2:1;
-  for(let e=0;e<shots;e++){const o=c.clone().addScaledVector(back,sz*.45).addScaledVector(side,(Math.random()*2-1)*sz*.3).addScaledVector(up,sz*(.12+Math.random()*.2));
+  for(let e=0;e<shots;e++){const o=c.clone().addScaledVector(back,sz*.25).addScaledVector(side,(Math.random()*2-1)*sz*.34).addScaledVector(up,sz*(.3+Math.random()*.16));
    const m=Math.round(16+34*h),sp=(5+7*h)*k,col=pal[Math.floor(Math.random()*pal.length)];
    for(let q=0;q<m;q++){const i=SP.i;SP.i=(SP.i+1)%SP.n;const u=Math.random()*2-1,t=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u),v=sp*(.8+Math.random()*.2);
     SP.pos[i*3]=o.x;SP.pos[i*3+1]=o.y;SP.pos[i*3+2]=o.z;SP.vel[i*3]=r*Math.cos(t)*v;SP.vel[i*3+1]=u*v+sp*.2;SP.vel[i*3+2]=r*Math.sin(t)*v;
